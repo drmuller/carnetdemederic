@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les carnets BD de Médéric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1a16;
+  --paper:#f5efe0;
+  --paper-2:#ece3cd;
+  --desk-1:#2b211b;
+  --desk-2:#120d0a;
+  --pw:420px; --ph:594px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Literata",Georgia,serif;color:var(--paper);
+  background:
+    radial-gradient(1200px 700px at 50% 30%, #4a372a 0%, transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, #000 0%, transparent 70%),
+    linear-gradient(180deg,var(--desk-1),var(--desk-2));
+  overflow:hidden;
+}
+body::before{ /* grain */
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- SHELF ---------- */
+#shelf{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;transition:opacity .5s, filter .5s}
+#shelf.dim{opacity:0;pointer-events:none;filter:blur(4px)}
+.masthead{text-align:center}
+.masthead .over{font-family:"Caveat";font-size:clamp(20px,2.4vw,28px);color:#e9b872;transform:rotate(-2deg);display:inline-block}
+.masthead h1{font-family:"Fraunces";font-weight:800;font-size:clamp(34px,5.4vw,72px);letter-spacing:-.02em;line-height:1;font-variation-settings:"opsz" 144;color:#f7ecd5;text-shadow:0 2px 0 #00000055}
+.masthead h1 em{font-style:italic;font-weight:600;color:#ffcf7a}
+.masthead p{margin-top:.6em;font-style:italic;opacity:.7;font-size:clamp(13px,1.3vw,16px)}
+.row{display:flex;gap:clamp(40px,7vw,110px);align-items:flex-end;perspective:1600px;flex-wrap:wrap;justify-content:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:22px;cursor:pointer;outline:none}
+.slot .cap{font-family:"Caveat";font-size:24px;color:#e7d6b4;opacity:.85;transition:transform .3s, opacity .3s}
+.slot:hover .cap,.slot:focus-visible .cap{opacity:1;transform:translateY(-4px)}
+.float{animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
+.slot:nth-child(2) .float{animation-delay:-2s}
+.slot:nth-child(3) .float{animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.shadow{width:200px;height:24px;border-radius:50%;background:radial-gradient(closest-side,#000a,transparent);margin-top:-6px;animation:shadow 6s ease-in-out infinite}
+.slot:nth-child(2) .shadow{animation-delay:-2s}
+@keyframes shadow{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.85);opacity:.6}}
+
+/* 3D notebook */
+.carnet{
+  --w:240px; --h:340px; --t:24px;
+  width:var(--w);height:var(--h);position:relative;transform-style:preserve-3d;
+  transform:rotateX(calc(8deg + var(--py,0)*-10deg)) rotateY(calc(-24deg + var(--px,0)*22deg));
+  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.slot:hover .carnet,.slot:focus-visible .carnet{transform:rotateX(4deg) rotateY(-8deg) translateZ(40px) scale(1.04)}
+.carnet.picked{transform:rotateX(0) rotateY(0) translateZ(0)!important;transition-duration:.35s}
+.carnet>div{position:absolute;backface-visibility:hidden}
+.c-front{inset:0;transform:translateZ(calc(var(--t)/2));border-radius:4px 14px 14px 4px;overflow:hidden}
+.c-page{inset:3px 4px 3px 2px;transform:translateZ(calc(var(--t)/2 - 3px));background:var(--paper);border-radius:2px 10px 10px 2px;overflow:hidden;box-shadow:inset 0 0 12px #0006}
+.c-page img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
+.c-back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--t)/2));border-radius:14px 4px 4px 14px;background:var(--cc)}
+.c-spine{width:var(--t);height:var(--h);left:calc(50% - var(--t)/2);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,#0004,transparent 30%,transparent 70%,#0004),var(--cc);border-radius:3px}
+.c-edge{width:calc(var(--t) - 4px);height:calc(var(--h) - 10px);top:5px;left:calc(50% - var(--t)/2 + 2px);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 6px));
+  background:repeating-linear-gradient(90deg,#f3ead6 0 2px,#d9ccb0 2px 3px)}
+.c-top,.c-bot{width:calc(var(--w) - 8px);height:calc(var(--t) - 4px);left:2px;top:calc(50% - var(--t)/2 + 2px);background:repeating-linear-gradient(0deg,#f3ead6 0 2px,#d9ccb0 2px 3px)}
+.c-top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 5px))}
+.c-bot{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 5px))}
+.c-back::after,.c-front .band{content:"";position:absolute;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#0006,#222 30%,#3a3a3a 50%,#111);}
+.c-back::after{left:14%}
+.c-front .band{right:14%;box-shadow:-3px 0 6px #0005}
+
+/* Cover art (shared by shelf + reader) */
+.cover{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .sticker{position:absolute;left:10%;bottom:5%;background:#f6efdd;color:#2a2219;padding:.35em .7em .25em;font-family:"Caveat";font-weight:700;font-size:calc(var(--cw,240px)*.075);transform:rotate(-3deg);box-shadow:0 2px 4px #0006;border-radius:2px;line-height:1.05}
+.cover .sticker small{display:block;font-family:"Literata";font-weight:400;font-style:italic;font-size:.5em;opacity:.7}
+.cover .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff1c 45%,transparent 60%);pointer-events:none}
+
+/* ---------- READER ---------- */
+#reader{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column}
+#reader.on{display:flex}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 26px;z-index:20;opacity:0;transition:opacity .4s}
+#reader.ready .topbar,#reader.ready .botbar{opacity:1}
+.btn{font:inherit;color:#f3e6cc;background:#ffffff12;border:1px solid #ffffff26;border-radius:999px;padding:.55em 1.1em;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s, transform .2s}
+.btn:hover{background:#ffffff24;transform:translateY(-1px)}
+.btn:disabled{opacity:.3;cursor:default;transform:none}
+.yearlabel{font-family:"Caveat";font-size:28px;color:#ffcf7a}
+.botbar{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:22px;padding:16px;z-index:20;opacity:0;transition:opacity .4s}
+.botbar .round{width:48px;height:48px;padding:0;font-size:22px;display:grid;place-items:center}
+.counter{min-width:240px;text-align:center;font-style:italic;font-size:15px;opacity:.85}
+.counter b{font-style:normal;font-family:"Fraunces";font-weight:700}
+
+.stage{perspective:1700px;perspective-origin:50% 25%}
+.fly{transform-origin:0 0}
+.book{width:calc(var(--pw)*2);height:var(--ph);position:relative;transform-style:preserve-3d;--tilt:16deg;transform:rotateX(var(--tilt)) translateX(var(--shift,0px));transition:transform 1s cubic-bezier(.6,.05,.25,1)}
+.slotpage{position:absolute;top:0;width:var(--pw);height:var(--ph);overflow:hidden}
+.slotpage.l{left:0;border-radius:6px 0 0 6px;box-shadow:-1px 1px 0 #ddd2b8,-3px 2px 0 #cfc2a4,-5px 3px 0 #c5b797}
+.slotpage.r{left:var(--pw);border-radius:0 6px 6px 0;box-shadow:1px 1px 0 #ddd2b8,3px 2px 0 #cfc2a4,5px 3px 0 #c5b797}
+/* one drop shadow for the whole book, behind the pages: a page never shades its neighbour */
+.book::before{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:0 14px 30px #0009;transform:translateZ(-2px);pointer-events:none}
+.book.closed::before{left:50%}
+.book.closed .slotpage.l{visibility:hidden}
+.slotpage:empty{box-shadow:none}
+.leaf{position:absolute;top:0;left:var(--pw);width:var(--pw);height:var(--ph);transform-origin:0 50%;transform-style:preserve-3d;z-index:5}
+.leaf>.face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden}
+.leaf>.front{border-radius:0 6px 6px 0}
+.leaf>.back{transform:rotateY(180deg);border-radius:6px 0 0 6px}
+.leaf .shade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:9}
+.leaf>.front .shade{background:linear-gradient(90deg,#0007,#0000 60%)}
+.leaf>.back .shade{background:linear-gradient(270deg,#0007,#0000 60%)}
+.curl{position:absolute;top:0;left:var(--pw);width:var(--pw);height:var(--ph);transform-style:preserve-3d;z-index:6;pointer-events:none}
+.strip{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
+.strip>.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.strip>.back{transform:rotateY(180deg)}
+.strip .slice{position:absolute;top:0;height:100%;width:var(--pw)}
+.strip .sh{position:absolute;inset:0;pointer-events:none;background:#1a120a;opacity:0}
+.strip .gl{position:absolute;inset:0;pointer-events:none;background:#fff;opacity:0;mix-blend-mode:soft-light}
+.cast{position:absolute;inset:0;pointer-events:none;z-index:8}
+#measure{position:fixed;left:-99999px;top:0;width:var(--pw);height:var(--ph);visibility:hidden}
+.book{touch-action:none}
+.book.dragging{cursor:grabbing}
+.slotpage.r{cursor:pointer}
+.leaf.cover-leaf>.front{border-radius:4px 14px 14px 4px;box-shadow:4px 6px 0 #0003}
+
+/* ---------- PAGES ---------- */
+.pg{position:absolute;inset:0;background:var(--paper);color:var(--ink);font-size:calc(var(--pw)*.034);--k:1}
+.pg::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,#00000014 .09em,transparent .1em) 0 0/1.45em 1.45em;opacity:.8}
+.pg.L::after,.pg.R::after{content:"";position:absolute;top:0;bottom:0;width:14%;pointer-events:none}
+.pg.L::after{right:0;background:linear-gradient(270deg,#00000038,#0000000d 30%,transparent)}
+.pg.R::after{left:0;background:linear-gradient(90deg,#00000038,#0000000d 30%,transparent)}
+.pg .folio{position:absolute;bottom:1.1em;font-family:"Caveat";font-size:1.15em;opacity:.55}
+.pg.L .folio{left:1.6em} .pg.R .folio{right:1.6em}
+
+/* text page */
+.txt{position:absolute;inset:2.6em 2.6em 3em;display:flex;flex-direction:column;font-size:calc(1em*var(--k));overflow:hidden}
+.pg.L .txt{right:3.2em} .pg.R .txt{left:3.2em}
+.txt .date{font-family:"Caveat";font-size:1.2em;color:#8a6d45}
+.txt .kick{font-family:"Caveat";font-weight:700;font-size:2em;line-height:1;color:var(--acc);transform:rotate(-2deg);transform-origin:left;margin:.25em 0 .15em}
+.txt h2{font-family:"Fraunces";font-weight:750;font-size:2.35em;line-height:.98;letter-spacing:-.02em;font-variation-settings:"opsz" 144;margin-top:.15em}
+.txt .by{font-style:italic;font-size:.92em;color:#5b4b37;margin-top:.45em}
+.txt .rule{height:.7em;margin:.8em 0 .7em;background:radial-gradient(circle,var(--acc) .16em,transparent .17em) 0 50%/.9em .7em repeat-x;width:5.4em}
+.txt .body p{font-size:1em;line-height:1.52;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:5 2 2;text-wrap:pretty;margin-bottom:.55em;font-variation-settings:"opsz" 14}
+.txt .body p:first-of-type::first-letter{font-family:"Fraunces";font-weight:700;float:left;font-size:3.05em;line-height:.85;padding:.04em .08em 0 0;color:var(--acc)}
+.txt .sign{font-family:"Caveat";font-size:1.4em;align-self:flex-end;margin-top:auto;padding-top:.2em;color:#4a3d2c}
+
+/* image page: photos */
+.ph{position:absolute;background:#fff;padding:.55em .55em 2.2em;box-shadow:0 .25em .8em #0004, 0 0 0 1px #0000000d;}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:.35em;text-align:center;font-family:"Caveat";font-size:1.25em;color:#333}
+.ph::before{content:"";position:absolute;top:-.7em;left:50%;width:5em;height:1.5em;transform:translateX(-50%) rotate(-4deg);background:#f4e3a3b8;box-shadow:0 1px 2px #0002}
+.ph.main{left:13%;right:13%;top:7%;height:62%;transform:rotate(-2.2deg)}
+.ph.main.solo{top:10%;height:72%;left:11%;right:11%}
+.ph.s1{left:6%;width:46%;bottom:7%;height:30%;transform:rotate(3.5deg)}
+.ph.s2{right:6%;width:46%;bottom:5%;height:30%;transform:rotate(-4deg)}
+.ph.s1 figcaption,.ph.s2 figcaption{display:none}
+.ph.s1,.ph.s2{padding-bottom:.55em}
+
+/* image page: comic panel (no photo) */
+.panel{position:absolute;inset:2.4em;border:.32em solid #161310;background:var(--acc);overflow:hidden;box-shadow:.45em .45em 0 #161310;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2em 1.4em}
+.pg.L .panel{right:3.2em} .pg.R .panel{left:3.2em}
+.panel.dots{background-image:radial-gradient(circle,#0000002e 28%,transparent 31%);background-size:.9em .9em}
+.panel.rays{background-image:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff2e 0 7deg,transparent 7deg 18deg)}
+.panel.stripes{background-image:repeating-linear-gradient(-35deg,#00000018 0 .6em,transparent .6em 1.5em)}
+.panel .narr{position:absolute;top:0;left:0;background:#fff3b0;border:0 solid #161310;border-width:0 .22em .22em 0;font-family:"Caveat";font-weight:700;font-size:1.2em;padding:.25em .8em}
+.panel .big{font-family:"Bangers";font-size:3.9em;line-height:.92;letter-spacing:.02em;color:#fffaf0;-webkit-text-stroke:.05em #161310;text-shadow:.07em .07em 0 #161310;transform:rotate(-4deg);max-width:100%;white-space:normal;word-break:keep-all;hyphens:none}
+.panel .bubble{position:relative;margin-top:1.6em;background:#fff;border:.18em solid #161310;border-radius:50%/42%;padding:1.1em 1.5em;font-family:"Caveat";font-weight:700;font-size:1.5em;line-height:1.05;color:#161310;max-width:92%;transform:rotate(2deg)}
+.panel .bubble::after{content:"";position:absolute;left:22%;bottom:-.9em;width:1.2em;height:1.2em;background:#fff;border-right:.18em solid #161310;border-bottom:.18em solid #161310;transform:skewX(30deg) rotate(30deg)}
+.panel .pow{position:absolute;right:-.6em;bottom:-.4em;font-family:"Bangers";font-size:2em;color:#161310;opacity:.18;transform:rotate(-12deg)}
+
+/* special pages */
+.endpaper{position:absolute;inset:0;background:var(--cc);overflow:hidden}
+.pg:has(> .endpaper){background:var(--cc)}
+.pg:has(> .coverpage){background:#222}
+.endpaper::before{content:"";position:absolute;inset:0;opacity:.5;
+  background:
+   radial-gradient(circle at 20% 30%,#ffffff22 0 12%,transparent 13%) 0 0/4.5em 4.5em,
+   radial-gradient(circle at 70% 70%,#00000033 0 9%,transparent 10%) 0 0/3.2em 3.2em}
+.toc{position:absolute;inset:2.4em 2.6em 2.4em 2.2em;background:var(--paper);color:var(--ink);padding:1.4em 1.5em;box-shadow:0 .3em 1em #0005;transform:rotate(-.6deg);overflow:hidden;font-size:calc(1em*var(--k))}
+.toc h3{font-family:"Fraunces";font-weight:750;font-size:1.9em;line-height:1;letter-spacing:-.02em}
+.toc .who{font-family:"Caveat";font-size:1.25em;color:#8a6d45;margin:.15em 0 .7em}
+.toc ol{list-style:none;columns:var(--cols,1);column-gap:1.4em}
+.toc li{break-inside:avoid}
+.toc a{display:flex;gap:.4em;align-items:baseline;color:inherit;text-decoration:none;font-size:.82em;line-height:1.55;cursor:pointer}
+.toc a span{flex:1;border-bottom:1px dotted #0004;transform:translateY(-.25em)}
+.toc a:hover{color:var(--acc)}
+.toc a i{font-style:normal;font-family:"Caveat";font-size:1.15em;opacity:.7}
+.coverpage{position:absolute;inset:0;background:#222}
+.coverpage img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.coverpage .lab{position:absolute;right:1.4em;bottom:1.6em;background:var(--paper);color:var(--ink);font-family:"Caveat";font-weight:700;font-size:1.4em;padding:.3em .8em;transform:rotate(2deg);box-shadow:0 .2em .5em #0006}
+.coverpage .lab small{display:block;font-family:"Literata";font-weight:400;font-style:italic;font-size:.55em;opacity:.7}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3em}
+.fin .n{font-family:"Bowlby One";font-size:6em;line-height:1;color:var(--acc)}
+.fin .t{font-family:"Fraunces";font-weight:700;font-size:1.8em;line-height:1.05;margin-top:.2em}
+.fin .s{font-family:"Caveat";font-size:1.5em;margin-top:1em;color:#6d5638}
+
+/* mobile: photos sit inside the text page */
+.txt .ph.mini{position:relative;float:right;width:38%;aspect-ratio:3/4;height:auto;margin:.2em -.1em .8em 1em;padding:.35em .35em 1.5em;transform:rotate(2.5deg);font-size:1em}
+.txt .ph.mini.b{float:left;width:38%;aspect-ratio:4/3;margin:.4em 1em .6em -.1em;padding-bottom:.35em;transform:rotate(-3deg)}
+.txt .ph.mini img{height:100%}
+.txt .ph.mini::before{width:3.2em;height:1.1em;top:-.5em}
+.txt .ph.mini figcaption{font-size:.95em;bottom:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .3em}
+/* search */
+#search{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 420px));min-width:260px;z-index:40;font-size:15px}
+#search .box{display:flex;align-items:center;gap:.5em;background:#1b1410cc;border:1px solid #ffffff2b;border-radius:999px;padding:.5em 1em;backdrop-filter:blur(10px);transition:border-color .2s, background .2s}
+#search .box:focus-within{border-color:#ffcf7a99;background:#1b1410f2}
+#search svg{flex:none;opacity:.7}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:#f6ead2;font:inherit;font-style:italic}
+#q::placeholder{color:#f6ead28a}
+#q::-webkit-search-cancel-button{filter:invert(1);opacity:.5}
+#results{list-style:none;margin-top:8px;background:#f5efe0;color:var(--ink);border-radius:14px;box-shadow:0 18px 50px #000a;max-height:min(60vh,460px);overflow:auto;display:none}
+#results.on{display:block}
+#results li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;gap:.1em .7em;width:100%;padding:.7em 1em;cursor:pointer;border-bottom:1px solid #0000000f}
+#results li:last-child button{border-bottom:0}
+#results li button:hover,#results li button.sel{background:#eadfc6}
+#results .yr{grid-row:span 3;font-family:"Caveat";font-weight:700;font-size:1.25em;color:#a63d2a;align-self:start;line-height:1.1}
+#results b{font-family:"Fraunces";font-weight:700;font-size:1.05em;line-height:1.15}
+#results small{font-style:italic;color:#6d5a42;font-size:.82em}
+#results em{font-style:normal;font-size:.82em;color:#4a3d2c;line-height:1.35}
+#results mark{background:#ffd97a;color:inherit;border-radius:2px;padding:0 .1em}
+#results .none{padding:1em;font-style:italic;color:#6d5a42}
+#shelf{padding-top:56px}
+#hint{position:fixed;bottom:22px;left:0;right:0;text-align:center;font-family:"Caveat";font-size:22px;color:#e7d6b4;opacity:.7}
+#shelf.dim + #hint{opacity:0}
+.mobile .stage{width:var(--pw)}
+.mobile .book{--tilt:9deg}
+@media (max-width:699px){
+  #shelf{gap:6vh;padding-bottom:6vh}
+  .row{gap:26px;flex-wrap:nowrap}
+  .carnet{--w:150px;--h:212px}
+  .cover .sticker{font-size:12px}
+  .shadow{width:130px}
+  .slot .cap{font-size:19px}
+  #hint{display:none}
+  .topbar{padding:12px 14px}
+  .yearlabel{display:none}
+  #back{font-size:0;padding:0;width:42px;height:42px}
+  #back::before{content:"←";font-size:20px}
+  #search{top:12px;left:12px;right:12px;width:auto;min-width:0;transform:none}
+  body.reading #search{left:66px}
+  #shelf{padding-top:70px}
+  .counter{min-width:0;flex:1;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.float,.shadow{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="search" role="search">
+  <label class="box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" placeholder="Chercher une BD, un auteur, un mot…" autocomplete="off" aria-label="Chercher dans les carnets"></label>
+  <ul id="results" role="listbox"></ul>
+</div>
+<main id="shelf">
+  <header class="masthead">
+    <span class="over">Coups de cœur BD, racontés sur WhatsApp</span>
+    <h1>Les carnets de <em>Médéric</em></h1>
+    <p>Un carnet par année. Ouvrez-en un.</p>
+  </header>
+  <div class="row" id="row"></div>
+</main>
+<div id="hint">← → pour tourner les pages · Échap pour refermer · / pour chercher</div>
+
+<section id="reader" aria-label="Carnet ouvert">
+  <div class="topbar">
+    <button class="btn" id="back">← Retour à l’étagère</button>
+    <span class="yearlabel" id="ylabel"></span>
+  </div>
+  <div class="stage"><div class="fly" id="fly"><div class="book closed" id="book">
+    <div class="slotpage l" id="L"></div>
+    <div class="slotpage r" id="R"></div>
+  </div></div></div>
+  <div class="botbar">
+    <button class="btn round" id="prev" aria-label="Page précédente">‹</button>
+    <div class="counter" id="counter"></div>
+    <button class="btn round" id="next" aria-label="Page suivante">›</button>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const COLORS = {"2025": {cc:"#1f4466", acc:"#d8572a"}, "2026": {cc:"#a63d2a", acc:"#2b6f8e"}};
+  const FALLBACK = [{cc:"#2f5d50", acc:"#c2453b"}, {cc:"#5a3d6e", acc:"#d99a2b"}];
+  const ACCENTS = ["#e4572e","#2e86ab","#f2b134","#5b9e7d","#b0567f","#f28f3b","#4f6fc4"];
+  const PANELS = ["dots","rays","stripes"];
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+  const fmtShort = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long"});
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const carnets = window.CARNETS.map((c, i) => {
+    const col = COLORS[c.year] || FALLBACK[i % FALLBACK.length];
+    const coverRev = c.reviews.find(r => r.photos.length) || null;
+    return {...c, ...col, coverRev};
+  });
+
+  /* ---------- cover SVG with year holes ---------- */
+  let uid = 0;
+  function coverHTML(c) {
+    const id = "m" + (uid++);
+    const top = c.year.slice(0, 2), bot = c.year.slice(2);
+    const T = (y, attrs, d) => `<text x="50" y="${y}" text-anchor="middle" font-family="Bowlby One" font-size="50" textLength="80" lengthAdjust="spacingAndGlyphs" ${attrs}>${d}</text>`;
+    const digits = (attrs) => T(58, attrs, top) + T(106, attrs, bot);
+    return `<div class="cover" style="--cc:${c.cc}">
+      <svg viewBox="0 0 100 141.4" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <mask id="${id}"><rect width="100" height="141.4" fill="#fff"/>${digits('fill="#000"')}</mask>
+          <clipPath id="${id}c">${digits('')}</clipPath>
+          <filter id="${id}f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="3" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope=".22"/></feComponentTransfer><feComposite in="g2" in2="SourceGraphic" operator="atop"/></filter>
+          <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+        </defs>
+        <g clip-path="url(#${id}c)">
+          <rect width="100" height="141.4" fill="#0000"/>
+          <g transform="translate(1.1 1.4)">${digits('fill="none" stroke="#000" stroke-opacity=".6" stroke-width="3.4"')}</g>
+          <g transform="translate(-.5 -.6)">${digits('fill="none" stroke="#e8dcc2" stroke-width="1.3"')}</g>
+        </g>
+        <g mask="url(#${id})">
+          <rect width="100" height="141.4" fill="${c.cc}" filter="url(#${id}f)"/>
+          <rect width="100" height="141.4" fill="url(#${id}g)"/>
+          <rect x="2.2" y="2.2" width="95.6" height="137" rx="1.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".5"/>
+        </g>
+      </svg>
+      <div class="sticker">Médéric · BD<small>${c.reviews.length} coup${c.reviews.length > 1 ? "s" : ""} de cœur</small></div>
+      <div class="shine"></div>
+    </div>`;
+  }
+
+  /* ---------- shelf ---------- */
+  const row = document.getElementById("row");
+  carnets.forEach((c, i) => {
+    const slot = document.createElement("div");
+    slot.className = "slot"; slot.tabIndex = 0; slot.setAttribute("role", "button");
+    slot.setAttribute("aria-label", `Ouvrir le carnet ${c.year}`);
+    const t = Math.max(12, Math.min(40, 8 + c.reviews.length * 0.9));
+    slot.innerHTML = `<div class="float"><div class="carnet" style="--t:${t}px;--cc:${c.cc}">
+        <div class="c-back"></div><div class="c-spine"></div><div class="c-edge"></div><div class="c-top"></div><div class="c-bot"></div>
+        <div class="c-page">${c.coverRev ? `<img src="${c.coverRev.photos[0]}" alt="">` : ""}</div>
+        <div class="c-front">${coverHTML(c)}<div class="band"></div></div>
+      </div></div><div class="shadow"></div>
+      <div class="cap">${c.year} · ${c.reviews.length} lecture${c.reviews.length > 1 ? "s" : ""}</div>`;
+    slot.addEventListener("click", () => openCarnet(i, slot));
+    slot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCarnet(i, slot); } });
+    row.appendChild(slot);
+  });
+  addEventListener("pointermove", e => {
+    document.querySelectorAll(".carnet").forEach(el => {
+      el.style.setProperty("--px", (e.clientX / innerWidth - .5).toFixed(3));
+      el.style.setProperty("--py", (e.clientY / innerHeight - .5).toFixed(3));
+    });
+  });
+
+  /* ---------- sizing ---------- */
+  const isMobile = () => innerWidth < 700;
+  function size() {
+    const m = isMobile();
+    document.body.classList.toggle("mobile", m);
+    let pw, ph;
+    if (m) { // single page, taller notebook; leaves a strip on the left for the turned pages
+      const availH = innerHeight - 150;
+      pw = Math.min(innerWidth * .8, availH / 1.45);
+      ph = Math.min(availH, pw * 1.62);
+    } else {
+      const availH = innerHeight - 190, availW = innerWidth - 40;
+      ph = Math.max(240, Math.min(availH, (availW / 2) * Math.SQRT2, 760));
+      pw = ph / Math.SQRT2;
+    }
+    document.documentElement.style.setProperty("--pw", pw + "px");
+    document.documentElement.style.setProperty("--ph", ph + "px");
+    return {pw, ph};
+  }
+  // desktop shows the spread; mobile always frames the right-hand page
+  function setShift(closed) {
+    const pw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pw"));
+    let x;
+    if (isMobile()) x = closed ? -pw : (innerWidth - 12 - pw) - pw - (innerWidth - pw) / 2;
+    else x = closed ? -pw / 2 : 0;
+    book.style.setProperty("--shift", x + "px");
+  }
+  let lastMobile = isMobile();
+  addEventListener("resize", () => {
+    size();
+    if (!cur || busy) return;
+    const m = isMobile();
+    if (m !== lastMobile) {
+      if (m) cur.mi = cur.spread === 0 ? 0 : Math.min(cur.spread + 1, cur.mpages.length - 1);
+      else cur.spread = cur.mi <= 1 ? 0 : Math.min(cur.mi - 1, spreads() - 1);
+      lastMobile = m;
+    }
+    renderSpread(); setShift(book.classList.contains("closed"));
+  });
+  size();
+
+  /* ---------- pages ---------- */
+  let cur = null; // {c, pages, spread}
+  function buildPages(c) {
+    const pages = [];
+    pages.push({kind:"toc"});
+    pages.push({kind:"coverpage"});
+    c.reviews.forEach((r, i) => {
+      const acc = ACCENTS[i % ACCENTS.length];
+      const t = {kind:"text", r, i, acc}, im = {kind:"image", r, i, acc};
+      if (i % 2 === 0) pages.push(t, im); else pages.push(im, t);
+    });
+    pages.push({kind:"fin"});
+    pages.push({kind:"endback"});
+    return pages;
+  }
+  function buildMobilePages(c) { // one page per review: text with its photos
+    return [{kind:"coverpage"}, {kind:"toc"},
+      ...c.reviews.map((r, i) => ({kind:"combo", r, i, acc: ACCENTS[i % ACCENTS.length]})),
+      {kind:"fin"}, {kind:"endback"}];
+  }
+  function bubbleText(r) {
+    if (r.kicker) return r.kicker;
+    const all = r.paras.flatMap(p => p.split(/(?<=[!.…?)])\s+/));
+    const punchy = all.find(x => /!/.test(x) && x.length >= 12 && x.length <= 85);
+    if (punchy) return punchy;
+    const s = all[0];
+    if (s.length <= 90) return s;
+    const cut = s.slice(0, 88); return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+  }
+  function pageEl(idx, forceSide, arr) {
+    const c = cur.c, p = (arr || cur.pages)[idx];
+    const pageSide = forceSide || (idx % 2 === 0 ? "L" : "R");
+    const el = document.createElement("div");
+    el.className = "pg " + pageSide;
+    el.style.setProperty("--cc", c.cc);
+    el.style.setProperty("--acc", p.acc || c.acc);
+    let h = "";
+    if (!p) return el;
+    if (p.kind === "toc") {
+      const cols = c.reviews.length > 14 ? 2 : 1;
+      h = `<div class="endpaper"></div><div class="toc" style="--cols:${cols}">
+        <h3>Carnet ${c.year}</h3><div class="who">les coups de cœur de Médéric</div>
+        <ol>${c.reviews.map((r, i) => `<li><a data-go="${i + 1}">${esc(r.title)}<span></span><i>${i + 1}</i></a></li>`).join("")}</ol></div>`;
+    } else if (p.kind === "coverpage") {
+      const r = c.coverRev;
+      h = r ? `<div class="coverpage"><img src="${r.photos[0]}" alt="${esc(r.title)}"><div class="lab">${esc(r.title)}<small>en couverture du carnet</small></div></div>`
+            : `<div class="fin"><div class="t">Carnet ${c.year}</div></div>`;
+    } else if (p.kind === "text") {
+      const r = p.r;
+      h = `<div class="txt">
+        <div class="date">${fmt(r.date)}</div>
+        ${r.kicker ? `<div class="kick">${esc(r.kicker)}</div>` : ""}
+        <h2>${esc(r.title)}</h2>
+        <div class="by">${esc(r.author)}</div>
+        <div class="rule"></div>
+        <div class="body">${r.paras.map(x => `<p>${esc(x)}</p>`).join("")}</div>
+        <div class="sign">— Médéric</div>
+      </div><div class="folio">${p.i + 1}</div>`;
+    } else if (p.kind === "combo") {
+      const r = p.r, ph = r.photos;
+      const mini = (src, cls, cap) => `<figure class="ph mini${cls}"><img src="${src}" alt="${cap ? esc(r.title) : ""}">${cap ? `<figcaption>${esc(r.title)}</figcaption>` : ""}</figure>`;
+      const paras = r.paras.map((x, k) => (k === 2 && ph[1] ? mini(ph[1], " b", false) : "") + `<p>${esc(x)}</p>`);
+      h = `<div class="txt">
+        <div class="date">${fmt(r.date)}</div>
+        ${r.kicker ? `<div class="kick">${esc(r.kicker)}</div>` : ""}
+        <h2>${esc(r.title)}</h2>
+        <div class="by">${esc(r.author)}</div>
+        <div class="rule"></div>
+        <div class="body">${ph[0] ? mini(ph[0], "", true) : ""}${paras.join("")}</div>
+        <div class="sign">— Médéric</div>
+      </div><div class="folio">${p.i + 1}</div>`;
+    } else if (p.kind === "image") {
+      const r = p.r;
+      if (r.photos.length) {
+        const ph = r.photos.slice(0, 3);
+        const solo = ph.length === 1;
+        h = `<figure class="ph main${solo ? " solo" : ""}"><img src="${ph[0]}" alt="${esc(r.title)}"><figcaption>${esc(r.title)}</figcaption></figure>` +
+            ph.slice(1).map((src, k) => `<figure class="ph s${k + 1}"><img src="${src}" alt=""></figure>`).join("");
+      } else {
+        h = `<div class="panel ${PANELS[p.i % 3]}">
+          <div class="narr">${fmtShort(r.date)}</div>
+          <div class="big">${esc(r.title)}</div>
+          <div class="bubble">${esc(bubbleText(r))}</div>
+          <div class="pow">${["POW!","WAOU!","BAM!","ZIP!"][p.i % 4]}</div>
+        </div>`;
+      }
+      h += `<div class="folio">${p.i + 1}</div>`;
+    } else if (p.kind === "fin") {
+      h = `<div class="fin"><div class="n">${c.reviews.length}</div><div class="t">coup${c.reviews.length > 1 ? "s" : ""} de cœur en ${c.year}</div><div class="s">À suivre dans le prochain carnet…</div></div>`;
+    } else if (p.kind === "endback") {
+      h = `<div class="endpaper"></div>`;
+    }
+    el.innerHTML = h;
+    el.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => { e.stopPropagation(); if (busy) return; goSpread(+a.dataset.go); }));
+    return el;
+  }
+  /* justified text: measure the widest word gap of each line and, if a paragraph has a
+     hole, try tiny letter/word-spacing changes that make it reflow more evenly */
+  const justifyCache = new Map();
+  function worstGap(p) {
+    const fs = parseFloat(getComputedStyle(p).fontSize);
+    const rects = [], range = document.createRange();
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const re = /[^\s\u00a0\u202f]+/g; let m;
+      while ((m = re.exec(n.data))) {
+        range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+        for (const r of range.getClientRects()) if (r.width > 0) rects.push(r);
+      }
+    }
+    rects.sort((a, b) => a.top - b.top || a.left - b.left);
+    const lines = [];
+    rects.forEach(r => { const l = lines[lines.length - 1]; if (l && Math.abs(r.top - l.top) < fs * .5) l.items.push(r); else lines.push({top: r.top, items: [r]}); });
+    const gaps = [];
+    lines.slice(0, -1).forEach(l => { // the last line is never stretched
+      const it = l.items.sort((a, b) => a.left - b.left);
+      let g = 0;
+      for (let i = 1; i < it.length; i++) g = Math.max(g, (it[i].left - it[i - 1].right) / fs);
+      gaps.push(g);
+    });
+    gaps.sort((a, b) => b - a);
+    const top = gaps.slice(0, 3);
+    return top.length ? (top[0] * 2 + top.reduce((a, b) => a + b, 0) / top.length) / 3 : 0;
+  }
+  const SPACINGS = [["0", "0"], ["-.012em", "0"], ["-.022em", "0"], ["0", "-.06em"], ["-.012em", "-.05em"], [".01em", "0"], [".012em", ".04em"]];
+  const applySp = (p, sp) => { p.style.letterSpacing = sp[0] === "0" ? "" : sp[0]; p.style.wordSpacing = sp[1] === "0" ? "" : sp[1]; };
+  const fits = box => box.scrollHeight <= box.clientHeight + 1;
+  function tuneParas(box) { // best spacing per paragraph, top to bottom; returns the worst gap left
+    let worst = 0;
+    const chosen = [...box.querySelectorAll(".body p")].map(p => {
+      applySp(p, SPACINGS[0]);
+      let best = SPACINGS[0], score = worstGap(p);
+      if (score > .5) for (const sp of SPACINGS.slice(1)) {
+        applySp(p, sp);
+        const g = worstGap(p);
+        if (g < score - .03 && fits(box)) { score = g; best = sp; }
+      }
+      applySp(p, best);
+      worst = Math.max(worst, score);
+      return best;
+    });
+    return {worst, chosen};
+  }
+  function tuneJustify(box) {
+    const ps = [...box.querySelectorAll(".body p")];
+    const fig = box.querySelector(".ph.mini:not(.b)");
+    const key = box.clientWidth + "|" + box.style.getPropertyValue("--k") + "|" + box.textContent;
+    let res = justifyCache.get(key);
+    if (!res) {
+      const widths = fig ? [38, 34, 41, 31, 44] : [null];
+      let bestScore = Infinity;
+      for (const w of widths) {
+        if (fig) fig.style.width = w + "%";
+        const r = tuneParas(box);
+        if (!fits(box)) continue;
+        if (r.worst < bestScore - .02) { bestScore = r.worst; res = {w, chosen: r.chosen}; }
+        if (bestScore < .5) break; // good enough
+      }
+      if (!res) res = {w: fig ? 38 : null, chosen: ps.map(() => SPACINGS[0])};
+      justifyCache.set(key, res);
+    }
+    if (fig && res.w) fig.style.width = res.w + "%";
+    ps.forEach((p, k) => applySp(p, res.chosen[k] || SPACINGS[0]));
+  }
+  function fit(root) {
+    root.querySelectorAll(".txt,.toc").forEach(box => {
+      let k = 1; box.style.setProperty("--k", k);
+      const wide = box.classList.contains("toc");
+      while ((box.scrollHeight > box.clientHeight + 1 || (wide && box.scrollWidth > box.clientWidth + 1)) && k > .5) { k -= .03; box.style.setProperty("--k", k.toFixed(2)); }
+      if (!wide) tuneJustify(box);
+    });
+    root.querySelectorAll(".panel .big").forEach(b => {
+      let s = 3.9; b.style.fontSize = s + "em";
+      while ((b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > b.parentElement.clientHeight * .42) && s > 1.4) { s -= .2; b.style.fontSize = s + "em"; }
+    });
+  }
+  function put(slot, idx, forceSide, arr) {
+    slot.innerHTML = "";
+    const a = arr || cur.pages;
+    if (idx >= 0 && idx < a.length) { const e = pageEl(idx, forceSide, a); slot.appendChild(e); fit(e); }
+  }
+  const putM = (slot, i) => put(slot, i, "R", cur.mpages);
+  function endpaperEl() { const el = document.createElement("div"); el.className = "pg L"; el.style.setProperty("--cc", cur.c.cc); el.innerHTML = '<div class="endpaper"></div>'; return el; }
+  // mobile: left side shows the inside of the cover, or the back of the last turned page
+  const leftFor = i => i === 0 ? endpaperEl() : blankPage();
+  function putEl(slot, el) { slot.innerHTML = ""; if (el) slot.appendChild(el); }
+  const L = document.getElementById("L"), R = document.getElementById("R"), book = document.getElementById("book");
+  function renderSpread() {
+    if (isMobile()) { putEl(L, leftFor(cur.mi)); putM(R, cur.mi); }
+    else { put(L, cur.spread * 2); put(R, cur.spread * 2 + 1); }
+    updateUI();
+  }
+  const spreads = () => cur.pages.length / 2;
+  function updateUI() {
+    const n = cur.c.reviews.length, m = isMobile();
+    document.getElementById("prev").disabled = m ? cur.mi === 0 : cur.spread === 0;
+    document.getElementById("next").disabled = m ? cur.mi >= cur.mpages.length - 1 : cur.spread >= spreads() - 1;
+    const ctr = document.getElementById("counter");
+    const k = m ? cur.mi - 2 : cur.spread - 1; // review index, or <0 for the opening pages
+    if (m && cur.mi === 0) ctr.innerHTML = `<b>Couverture</b> · ${esc(cur.c.coverRev ? cur.c.coverRev.title : cur.c.year)}`;
+    else if (k < 0) ctr.innerHTML = `<b>Sommaire</b> · ${n} lecture${n > 1 ? "s" : ""}`;
+    else if (k < n) ctr.innerHTML = `<b>${k + 1}</b> / ${n} · ${esc(cur.c.reviews[k].title)}`;
+    else ctr.innerHTML = `<b>Fin</b> du carnet ${cur.c.year}`;
+  }
+
+  /* ---------- flipping ---------- */
+  let busy = false;
+  function makeLeaf(frontEl, backEl, extra) {
+    const leaf = document.createElement("div");
+    leaf.className = "leaf" + (extra ? " " + extra : "");
+    const f = document.createElement("div"); f.className = "face front";
+    const b = document.createElement("div"); b.className = "face back";
+    if (frontEl) f.appendChild(frontEl);
+    if (backEl) b.appendChild(backEl);
+    f.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
+    b.insertAdjacentHTML("beforeend", '<div class="shade"></div>');
+    leaf.append(f, b); book.appendChild(leaf);
+    [frontEl, backEl].forEach(e => e && fit(e));
+    return leaf;
+  }
+  function sideWatch(leaf) { // show the front or the back of a rigid leaf from its live angle
+    const f = leaf.querySelector(".front"), b = leaf.querySelector(".back");
+    let on = true;
+    const tick = () => {
+      const m = new DOMMatrixReadOnly(getComputedStyle(leaf).transform);
+      const up = m.m11 >= 0; // cos of the Y rotation
+      f.style.visibility = up ? "" : "hidden"; b.style.visibility = up ? "hidden" : "";
+      if (on) requestAnimationFrame(tick);
+    };
+    tick();
+    return () => { on = false; tick(); };
+  }
+  function animLeaf(leaf, from, to, dur) {
+    const ease = "cubic-bezier(.45,.05,.25,1)";
+    const opts = {duration: reduce ? 1 : dur, easing: ease, fill: "forwards"};
+    const shF = leaf.querySelector(".front .shade"), shB = leaf.querySelector(".back .shade");
+    const fwd = to < from;
+    shF.animate([{opacity: fwd ? 0 : .7}, {opacity: fwd ? .7 : 0}], opts);
+    shB.animate([{opacity: fwd ? .7 : 0}, {opacity: fwd ? 0 : .7}], opts);
+    const stop = sideWatch(leaf);
+    return leaf.animate([
+      {transform: `rotateY(${from}deg)`},
+      {transform: `rotateY(${(from + to) / 2}deg) translateZ(2px)`},
+      {transform: `rotateY(${to}deg)`}
+    ], opts).finished.then(stop);
+  }
+  /* ---------- curling page engine ----------
+     A turning sheet = N chained vertical strips. Strip k rotates relative to strip k-1,
+     so the whole sheet bends. The spine side leads, the free edge lags behind (paper inertia). */
+  const N = 20, GAMMA = 1.6, CURL = .2;
+  const measurer = document.createElement("div"); measurer.id = "measure"; document.body.appendChild(measurer);
+  function snapshot(idx, forceSide, arr) {
+    const a = arr || cur.pages;
+    if (idx < 0 || idx >= a.length) return null;
+    const el = pageEl(idx, forceSide, a); measurer.appendChild(el); fit(el); measurer.removeChild(el);
+    return el;
+  }
+  const pwNow = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pw"));
+  function buildCurl(frontEl, backEl, nStrips) {
+    const n = nStrips || N;
+    const W = pwNow(), w = W / n;
+    const root = document.createElement("div"); root.className = "curl";
+    let parent = root;
+    const strips = [];
+    for (let k = 0; k < n; k++) {
+      const st = document.createElement("div"); st.className = "strip";
+      st.style.left = (k === 0 ? 0 : w) + "px"; st.style.width = (k === n - 1 ? w : w + .7) + "px";
+      const mk = (cls, el, off) => {
+        const f = document.createElement("div"); f.className = "face " + cls;
+        const sl = document.createElement("div"); sl.className = "slice"; sl.style.left = off + "px";
+        if (el) sl.appendChild(el.cloneNode(true));
+        f.appendChild(sl);
+        const sh = document.createElement("div"); sh.className = "sh"; f.appendChild(sh);
+        const gl = document.createElement("div"); gl.className = "gl"; f.appendChild(gl);
+        st.appendChild(f);
+        return {f, sh, gl};
+      };
+      const fr = mk("front", frontEl, -k * w);
+      const bk = mk("back", backEl, -(W - (k + 1) * w));
+      if (k === n - 1) { st.firstChild.style.borderRadius = "0 6px 6px 0"; st.children[1].style.borderRadius = "6px 0 0 6px"; }
+      parent.appendChild(st); parent = st;
+      strips.push({el: st, fr, bk});
+    }
+    book.appendChild(root);
+    const castL = document.createElement("div"); castL.className = "cast";
+    const castR = document.createElement("div"); castR.className = "cast";
+    return {root, strips, W, w, n, castL, castR, z0: 1, z1: 1};
+  }
+  // p in [0,1]; from/to are the sheet angles (0 = lying on the right, -180 = lying on the left)
+  function poseCurl(c, p, from, to) {
+    // spine side moves with p; the free edge is lifted ahead first, then trails behind as it lands
+    const edge = Math.min(1, Math.max(0, p + CURL * Math.sin(2 * Math.PI * p)));
+    const bow = .07 * Math.sin(Math.PI * p); // the sheet bows a little mid-turn
+    let prev = 0, edgeX = 0, maxBend = 0;
+    c.strips.forEach((s, k) => {
+      const fr = k / (c.n - 1);
+      const g = p + (edge - p) * Math.pow(fr, GAMMA) + bow * Math.sin(Math.PI * fr);
+      const abs = from + (to - from) * g;
+      const rel = k === 0 ? abs : abs - prev;
+      prev = abs;
+      s.el.style.transform = `rotateY(${rel.toFixed(3)}deg)`;
+      const cos = Math.cos(abs * Math.PI / 180);
+      // show exactly one side of each strip: never rely on the browser hiding back faces
+      const frontUp = cos >= 0;
+      if (s.up !== frontUp) { s.up = frontUp; s.fr.f.style.visibility = frontUp ? "" : "hidden"; s.bk.f.style.visibility = frontUp ? "hidden" : ""; }
+      edgeX += c.w * cos;
+      maxBend = Math.max(maxBend, Math.abs(rel));
+      // light comes from the viewer: faces turned away get darker
+      s.fr.sh.style.opacity = (Math.max(0, 1 - cos) * .42).toFixed(3);
+      s.bk.sh.style.opacity = (Math.max(0, 1 + cos) * .42).toFixed(3);
+      // a soft sheen where the paper bends the most
+      const sheen = k > 0 ? Math.min(.35, Math.abs(rel) / 30) : 0;
+      s.fr.gl.style.opacity = s.bk.gl.style.opacity = sheen.toFixed(3);
+    });
+    const lift = Math.sin(Math.PI * p);
+    c.root.style.transform = `translateZ(${(c.z0 + (c.z1 - c.z0) * p).toFixed(2)}px)`;
+    // cast shadows on the pages lying underneath
+    const a = (.38 * lift).toFixed(3);
+    if (edgeX > 0) {
+      const e = edgeX;
+      c.castR.style.background = `linear-gradient(90deg, rgba(20,12,5,${a}) 0px, rgba(20,12,5,${(a * .55).toFixed(3)}) ${e}px, rgba(20,12,5,0) ${e + 26 + 50 * lift}px)`;
+      c.castL.style.background = `linear-gradient(270deg, rgba(20,12,5,${(a * .5).toFixed(3)}) 0px, rgba(20,12,5,0) ${20 + 30 * lift}px)`;
+    } else {
+      const e = -edgeX;
+      c.castL.style.background = `linear-gradient(270deg, rgba(20,12,5,${a}) 0px, rgba(20,12,5,${(a * .55).toFixed(3)}) ${e}px, rgba(20,12,5,0) ${e + 26 + 50 * lift}px)`;
+      c.castR.style.background = `linear-gradient(90deg, rgba(20,12,5,${(a * .5).toFixed(3)}) 0px, rgba(20,12,5,0) ${20 + 30 * lift}px)`;
+    }
+  }
+  function blankPage() { const el = document.createElement("div"); el.className = "pg L"; return el; }
+  // one turning sheet; the elements shown on it are reused for the static page afterwards,
+  // so nothing is rebuilt (no image re-decode, no flash) when the turn lands
+  function startTurn({frontEl, backEl, fwd, onCommit, onCancel}) {
+    const c = buildCurl(frontEl, backEl);
+    L.appendChild(c.castL); R.appendChild(c.castR);
+    const from = fwd ? 0 : -180, to = fwd ? -180 : 0;
+    const f = {c, p: 0,
+      set(p) { f.p = Math.max(0, Math.min(1, p)); poseCurl(c, f.p, from, to); },
+      end(commit) {
+        c.castL.remove(); c.castR.remove();
+        if (commit) onCommit(); else onCancel();
+        c.root.remove();
+        updateUI();
+      }};
+    f.set(0);
+    return f;
+  }
+  function startFlip(t) { // desktop: spread to spread
+    const s = cur.spread;
+    if (t > s) {
+      const frontEl = snapshot(2 * s + 1), backEl = snapshot(2 * t);
+      put(R, 2 * t + 1);
+      return startTurn({frontEl, backEl, fwd: true,
+        onCommit: () => { cur.spread = t; putEl(L, backEl); },
+        onCancel: () => putEl(R, frontEl)});
+    }
+    const frontEl = snapshot(2 * t + 1), backEl = snapshot(2 * s);
+    put(L, 2 * t);
+    return startTurn({frontEl, backEl, fwd: false,
+      onCommit: () => { cur.spread = t; putEl(R, frontEl); },
+      onCancel: () => putEl(L, backEl)});
+  }
+  function startMobileTurn(t) { // mobile: one page at a time, every step is a real turn
+    const i = cur.mi;
+    if (t > i) {
+      const frontEl = snapshot(i, "R", cur.mpages), backEl = blankPage();
+      putM(R, t);
+      return startTurn({frontEl, backEl, fwd: true,
+        onCommit: () => { cur.mi = t; putEl(L, backEl); },
+        onCancel: () => putEl(R, frontEl)});
+    }
+    const frontEl = snapshot(t, "R", cur.mpages), oldLeft = L.firstChild;
+    putEl(L, leftFor(t));
+    return startTurn({frontEl, backEl: blankPage(), fwd: false,
+      onCommit: () => { cur.mi = t; putEl(R, frontEl); },
+      onCancel: () => putEl(L, oldLeft)});
+  }
+  /* riffle: several sheets launched one after another, for long jumps (contents, search) */
+  const sample = (list, k) => list.length <= k ? list : Array.from({length: k}, (_, i) => list[Math.round(i * (list.length - 1) / (k - 1))]);
+  async function riffle(sheets, fwd) {
+    const K = sheets.length, from = fwd ? 0 : -180, to = fwd ? -180 : 0;
+    const curls = sheets.map((sh, i) => {
+      const c = buildCurl(sh.front, sh.back, 12);
+      c.z0 = 1 + (K - i) * .7; c.z1 = 1 + (i + 1) * .7; // stacking order on each side
+      poseCurl(c, 0, from, to);
+      return c;
+    });
+    const gap = reduce ? 0 : Math.min(140, 900 / K), dur = reduce ? 1 : 720;
+    const t0 = performance.now();
+    await Promise.all(curls.map((c, i) => new Promise(res => {
+      const tick = now => {
+        const x = Math.max(0, Math.min(1, (now - t0 - i * gap) / dur));
+        poseCurl(c, easeTurn(x), from, to);
+        if (x < 1) requestAnimationFrame(tick); else res();
+      };
+      requestAnimationFrame(tick);
+    })));
+    return curls;
+  }
+  async function riffleDesktop(t) {
+    const s = cur.spread, fwd = t > s;
+    const js = [];
+    if (fwd) for (let j = s; j < t; j++) js.push(j); else for (let j = s - 1; j >= t; j--) js.push(j);
+    const sheets = sample(js, 7).map(j => ({front: snapshot(2 * j + 1), back: snapshot(2 * j + 2)}));
+    const last = sheets[sheets.length - 1];
+    if (fwd) put(R, 2 * t + 1); else put(L, 2 * t);
+    const curls = await riffle(sheets, fwd);
+    cur.spread = t;
+    if (fwd) putEl(L, last.back); else putEl(R, last.front);
+    curls.forEach(c => c.root.remove());
+    updateUI();
+  }
+  async function riffleMobile(t) {
+    const i = cur.mi, fwd = t > i;
+    const js = [];
+    if (fwd) for (let j = i; j < t; j++) js.push(j); else for (let j = i - 1; j >= t; j--) js.push(j);
+    const sheets = sample(js, 7).map(j => ({front: snapshot(j, "R", cur.mpages), back: blankPage()}));
+    const last = sheets[sheets.length - 1];
+    if (fwd) putM(R, t); else putEl(L, leftFor(t));
+    const curls = await riffle(sheets, fwd);
+    cur.mi = t;
+    if (fwd) putEl(L, last.back); else putEl(R, last.front);
+    curls.forEach(c => c.root.remove());
+    updateUI();
+  }
+  const easeTurn = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function animateFlip(f, target, dur) {
+    return new Promise(res => {
+      const p0 = f.p, d = reduce ? 1 : dur * Math.max(.25, Math.abs(target - p0));
+      const t0 = performance.now();
+      const tick = now => {
+        const x = Math.min(1, (now - t0) / d);
+        f.set(p0 + (target - p0) * easeTurn(x));
+        if (x < 1) requestAnimationFrame(tick); else res();
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  async function flipTo(t) {
+    if (busy || !cur || t === cur.spread || t < 0 || t >= spreads()) return;
+    busy = true;
+    if (Math.abs(t - cur.spread) > 1) await riffleDesktop(t);
+    else { const f = startFlip(t); await animateFlip(f, 1, 1150); f.end(true); }
+    busy = false;
+  }
+  async function turnMobile(t) {
+    if (busy || !cur || t === cur.mi || t < 0 || t >= cur.mpages.length) return;
+    busy = true;
+    if (Math.abs(t - cur.mi) > 1) await riffleMobile(t);
+    else { const f = startMobileTurn(t); await animateFlip(f, 1, 1000); f.end(true); }
+    busy = false;
+  }
+  // spread 0 = contents, spread k = review k
+  function goSpread(sp) {
+    return isMobile() ? turnMobile(sp === 0 ? 1 : sp + 1) : flipTo(sp);
+  }
+
+  /* ---------- open / close ---------- */
+  const reader = document.getElementById("reader"), shelf = document.getElementById("shelf"), fly = document.getElementById("fly");
+  let openSlot = null;
+  function coverLeaf() {
+    const front = document.createElement("div");
+    front.style.cssText = "position:absolute;inset:0;border-radius:4px 14px 14px 4px;overflow:hidden";
+    front.innerHTML = coverHTML(cur.c) + '<div class="band" style="position:absolute;top:0;bottom:0;right:14%;width:12px;background:linear-gradient(90deg,#0006,#222 30%,#3a3a3a 50%,#111);box-shadow:-3px 0 6px #0005"></div>';
+    front.style.setProperty("--cw", getComputedStyle(document.documentElement).getPropertyValue("--pw"));
+    const leaf = makeLeaf(front, isMobile() ? endpaperEl() : pageEl(0), "cover-leaf");
+    leaf.querySelector(".back").style.visibility = "hidden";
+    return leaf;
+  }
+  async function openCarnet(i, slot) {
+    if (busy) return; busy = true;
+    const c = carnets[i];
+    const pages = buildPages(c);
+    cur = {c, pages, mpages: buildMobilePages(c), spread: 0, mi: 0};
+    lastMobile = isMobile();
+    openSlot = slot;
+    document.getElementById("ylabel").textContent = "Carnet " + c.year;
+    const carnetEl = slot.querySelector(".carnet");
+    carnetEl.classList.add("picked");
+    await wait(reduce ? 0 : 380);
+    const from = slot.querySelector(".c-front").getBoundingClientRect();
+    const {pw} = size();
+    book.classList.add("closed"); setShift(true);
+    if (isMobile()) putM(R, 0); else put(R, 1);
+    L.innerHTML = "";
+    document.body.classList.add("reading");
+    const leaf = coverLeaf();
+    reader.classList.add("on");
+    shelf.classList.add("dim");
+    slot.style.visibility = "hidden";
+    // FLIP: cover leaf currently sits at center; move fly so it starts where the shelf notebook was
+    const to = leaf.getBoundingClientRect();
+    const sc = from.width / to.width;
+    const fr = fly.getBoundingClientRect();
+    const origin = `${to.left - fr.left}px ${to.top - fr.top}px`;
+    if (!reduce) await fly.animate([
+      {transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sc})`, transformOrigin: origin},
+      {transform: "translate(0,0) scale(1)", transformOrigin: origin}
+    ], {duration: 750, easing: "cubic-bezier(.2,.8,.2,1)"}).finished;
+    // open cover
+    book.classList.remove("closed"); setShift(false);
+    await animLeaf(leaf, 0, -180, 1200);
+    if (isMobile()) putEl(L, leftFor(0)); else put(L, 0);
+    leaf.remove();
+    reader.classList.add("ready");
+    updateUI();
+    busy = false;
+  }
+  async function closeCarnet() {
+    if (busy || !cur) return; busy = true;
+    reader.classList.remove("ready");
+    if (isMobile() && cur.mi !== 0) { busy = false; await turnMobile(0); busy = true; }
+    if (!isMobile() && cur.spread !== 0) { busy = false; await flipTo(0); busy = true; }
+    setShift(false);
+    const leaf = coverLeaf();
+    leaf.style.transform = "rotateY(-180deg)";
+    leaf.querySelector(".back").style.visibility = ""; leaf.querySelector(".front").style.visibility = "hidden";
+    L.innerHTML = "";
+    book.classList.add("closed"); setShift(true);
+    await animLeaf(leaf, -180, 0, 1000);
+    await wait(150);
+    // fly back to shelf
+    const slot = openSlot;
+    slot.style.visibility = "";
+    const from = slot.querySelector(".c-front").getBoundingClientRect();
+    slot.style.visibility = "hidden";
+    const to = leaf.getBoundingClientRect();
+    const fr = fly.getBoundingClientRect();
+    const sc = from.width / to.width;
+    const origin = `${to.left - fr.left}px ${to.top - fr.top}px`;
+    shelf.classList.remove("dim");
+    if (!reduce) await fly.animate([
+      {transform: "translate(0,0) scale(1)", transformOrigin: origin},
+      {transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sc})`, transformOrigin: origin}
+    ], {duration: 650, easing: "cubic-bezier(.6,0,.3,1)"}).finished;
+    slot.style.visibility = "";
+    slot.querySelector(".carnet").classList.remove("picked");
+    reader.classList.remove("on");
+    leaf.remove(); L.innerHTML = ""; R.innerHTML = "";
+    document.body.classList.remove("reading");
+    cur = null; busy = false;
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  document.getElementById("back").addEventListener("click", closeCarnet);
+  function step(dir) {
+    if (!cur || busy) return;
+    if (isMobile()) turnMobile(cur.mi + dir); else flipTo(cur.spread + dir);
+  }
+  document.getElementById("prev").addEventListener("click", () => step(-1));
+  document.getElementById("next").addEventListener("click", () => step(1));
+  L.addEventListener("click", e => { if (cur && !swiped && !e.target.closest("a")) step(-1); });
+  R.addEventListener("click", e => { if (cur && !swiped && !e.target.closest("a")) step(1); });
+  addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input")) return;
+    if (e.key === "/") { e.preventDefault(); q.focus(); return; }
+    if (!cur || !reader.classList.contains("ready")) return;
+    if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "Escape") closeCarnet();
+  });
+  let swiped = false, drag = null;
+  book.addEventListener("pointerdown", e => {
+    if (!cur || busy || !reader.classList.contains("ready") || e.target.closest("a")) return;
+    const m = isMobile();
+    let dir = 0;
+    if (!m) {
+      const inR = R.contains(e.target), inL = L.contains(e.target);
+      dir = inR && cur.spread < spreads() - 1 ? 1 : inL && cur.spread > 0 ? -1 : 0;
+      if (!dir) return;
+    }
+    drag = {m, dir, x0: e.clientX, f: null, lastX: e.clientX, lastT: performance.now(), v: 0, id: e.pointerId,
+      spine: book.getBoundingClientRect().left + (m ? 0 : book.getBoundingClientRect().width / 2)};
+  });
+  book.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.f) {
+      if (Math.abs(dx) < 8 || busy) return;
+      if (drag.m) {
+        drag.dir = dx < 0 ? 1 : -1;
+        const t = cur.mi + drag.dir;
+        if (t < 0 || t >= cur.mpages.length) { drag = null; return; }
+        busy = true; drag.f = startMobileTurn(t);
+      } else {
+        if (Math.sign(dx) !== -drag.dir) return;
+        busy = true; drag.f = startFlip(cur.spread + drag.dir);
+      }
+      try { book.setPointerCapture(e.pointerId); } catch (_) {}
+      book.classList.add("dragging");
+    }
+    const now = performance.now();
+    drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT);
+    drag.lastX = e.clientX; drag.lastT = now;
+    const pw = pwNow();
+    let p;
+    if (drag.m) p = -drag.dir * dx / (pw * .9);
+    else { const rel = (e.clientX - drag.spine) / pw; p = drag.dir > 0 ? (1 - rel) / 2 : (1 + rel) / 2; }
+    drag.f.set(Math.max(0, Math.min(1, p)));
+  });
+  const endDrag = async e => {
+    if (!drag || e.pointerId !== drag.id) { drag = null; return; }
+    const d = drag; drag = null;
+    if (!d.f) return;
+    swiped = true; setTimeout(() => swiped = false, 300);
+    book.classList.remove("dragging");
+    const fling = -d.dir * d.v;
+    const commit = d.f.p > .42 || (fling > .35 && d.f.p > .05);
+    await animateFlip(d.f, commit ? 1 : 0, 900);
+    d.f.end(commit);
+    busy = false;
+  };
+  book.addEventListener("pointerup", endDrag);
+  book.addEventListener("pointercancel", endDrag);
+  /* ---------- search ---------- */
+  const q = document.getElementById("q"), results = document.getElementById("results");
+  const norm = x => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const index = carnets.flatMap((c, yi) => c.reviews.map((r, i) => {
+    const text = r.paras.join(" ");
+    return {yi, i, r, c, hay: norm([r.title, r.author, r.kicker, text].join(" ")), text, ntext: norm(text)};
+  }));
+  let hits = [], sel = -1;
+  function mark(str, terms) { // highlight terms (accent-insensitive) in an escaped string
+    const n = norm(str); const spans = [];
+    terms.forEach(t => { let k = n.indexOf(t); while (k >= 0) { spans.push([k, k + t.length]); k = n.indexOf(t, k + 1); } });
+    spans.sort((a, b) => a[0] - b[0]);
+    let out = "", pos = 0;
+    spans.forEach(([a, b]) => { if (a < pos) return; out += esc(str.slice(pos, a)) + "<mark>" + esc(str.slice(a, b)) + "</mark>"; pos = b; });
+    return out + esc(str.slice(pos));
+  }
+  function snippet(h, terms) {
+    const k = Math.min(...terms.map(t => h.ntext.indexOf(t)).filter(x => x >= 0));
+    if (!isFinite(k)) return mark(h.text.slice(0, 90) + (h.text.length > 90 ? "…" : ""), terms);
+    const a = Math.max(0, k - 40), b = Math.min(h.text.length, k + 70);
+    return (a > 0 ? "…" : "") + mark(h.text.slice(a, b), terms) + (b < h.text.length ? "…" : "");
+  }
+  function runSearch() {
+    const terms = norm(q.value).split(/\s+/).filter(t => t.length > 1);
+    if (!terms.length) { results.classList.remove("on"); results.innerHTML = ""; hits = []; return; }
+    hits = index.filter(h => terms.every(t => h.hay.includes(t)))
+      .map(h => ({h, score: terms.reduce((s, t) => s + (norm(h.r.title).includes(t) ? 10 : 0) + (norm(h.r.author).includes(t) ? 5 : 0), 0)}))
+      .sort((a, b) => b.score - a.score).slice(0, 12).map(x => x.h);
+    sel = hits.length ? 0 : -1;
+    results.innerHTML = hits.length ? hits.map((h, k) => `<li><button data-k="${k}" class="${k === sel ? "sel" : ""}" role="option">
+        <span class="yr">${h.c.year}</span><b>${mark(h.r.title, terms)}</b><small>${mark(h.r.author, terms)}</small><em>${snippet(h, terms)}</em></button></li>`).join("")
+      : `<li class="none">Aucune BD trouvée…</li>`;
+    results.classList.add("on");
+  }
+  function highlight() { results.querySelectorAll("button").forEach((b, k) => b.classList.toggle("sel", k === sel)); results.querySelector(".sel")?.scrollIntoView({block: "nearest"}); }
+  async function openHit(h) {
+    results.classList.remove("on"); q.blur();
+    while (busy) await wait(80);
+    if (cur && cur.c !== h.c) { await closeCarnet(); while (busy) await wait(80); }
+    if (!cur) await openCarnet(h.yi, row.children[h.yi]);
+    while (busy) await wait(80);
+    await goSpread(h.i + 1);
+  }
+  q.addEventListener("input", runSearch);
+  q.addEventListener("focus", () => { if (q.value) runSearch(); });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(hits.length - 1, sel + 1); highlight(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); highlight(); }
+    else if (e.key === "Enter" && hits[sel]) { e.preventDefault(); openHit(hits[sel]); }
+    else if (e.key === "Escape") { q.value = ""; runSearch(); q.blur(); }
+  });
+  results.addEventListener("pointerdown", e => e.preventDefault()); // keep focus while clicking
+  results.addEventListener("click", e => { const b = e.target.closest("button"); if (b) openHit(hits[+b.dataset.k]); });
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#search")) results.classList.remove("on"); });
+})();
+</script>
+</body>
+</html>
