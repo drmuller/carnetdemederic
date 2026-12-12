@@ -182,6 +182,9 @@ body::before{ /* grain */
    radial-gradient(circle at 20% 30%,#ffffff22 0 12%,transparent 13%) 0 0/4.5em 4.5em,
    radial-gradient(circle at 70% 70%,#00000033 0 9%,transparent 10%) 0 0/3.2em 3.2em}
 .toc{position:absolute;inset:2.4em 2.6em 2.4em 2.2em;background:var(--paper);color:var(--ink);padding:1.4em 1.5em;box-shadow:0 .3em 1em #0005;transform:rotate(-.6deg);overflow:hidden;font-size:calc(1em*var(--k))}
+.pg.holey{background:none}
+.pg.holey::before{display:none}
+.pg .inside{position:absolute;inset:0;width:100%;height:100%}
 .toc.plain{inset:2.6em 2.6em 3em 3.2em;background:none;box-shadow:none;transform:none;padding:0}
 .pg.L .toc.plain{inset:2.6em 3.2em 3em 2.6em}
 .toc h3{font-family:"Fraunces";font-weight:750;font-size:1.9em;line-height:1;letter-spacing:-.02em}
@@ -328,6 +331,19 @@ body::before{ /* grain */
   }
   // the board under the skin: same cut-out, plain cardboard. Stacked a few of these give the
   // cover real thickness, so the holes have walls and the first page sits a few mm below
+  function insideCoverHTML(c) {
+    const id = "i" + (uid++);
+    const flip = inner => `<g transform="translate(100 0) scale(-1 1)">${inner}</g>`;
+    return `<svg class="inside" viewBox="0 0 100 141.4" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <mask id="${id}"><rect width="100" height="141.4" fill="#fff"/>${flip(yearDigits(c, 'fill="#000"'))}</mask>
+        <clipPath id="${id}c">${flip(yearDigits(c, ''))}</clipPath>
+        <pattern id="${id}p" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.6" fill="#fff" fill-opacity=".07"/><circle cx="9" cy="9" r="1.1" fill="#000" fill-opacity=".1"/></pattern>
+      </defs>
+      <g clip-path="url(#${id}c)"><g transform="translate(-.9 -.9)">${flip(yearDigits(c, 'fill="none" stroke="#c4b48d" stroke-width="2.4"'))}</g></g>
+      <g mask="url(#${id})"><rect width="100" height="141.4" fill="${c.cc}"/><rect width="100" height="141.4" fill="url(#${id}p)"/></g>
+    </svg>`;
+  }
   const WALLS = 4;
   const WALL_COLORS = ["#b3a27c", "#bfae88", "#cbbb96", "#d6c7a4"];
   function wallSVG(c, k) {
@@ -491,7 +507,10 @@ body::before{ /* grain */
       h += `<div class="folio">${p.i + 1}</div>`;
     } else if (p.kind === "fin") {
       h = `<div class="fin"><div class="n">${c.reviews.length}</div><div class="t">coup${c.reviews.length > 1 ? "s" : ""} de cœur en ${c.year}</div><div class="s">À suivre dans le prochain carnet…</div></div>`;
-    } else if (p.kind === "endback" || p.kind === "endfront") {
+    } else if (p.kind === "endfront") {
+      el.classList.add("holey");
+      h = insideCoverHTML(c);
+    } else if (p.kind === "endback") {
       h = `<div class="endpaper"></div>`;
     }
     el.innerHTML = h;
@@ -585,7 +604,7 @@ body::before{ /* grain */
     if (idx >= 0 && idx < a.length) { const e = pageEl(idx, forceSide, a); slot.appendChild(e); fit(e); }
   }
   const putM = (slot, i) => put(slot, i, "R", cur.mpages);
-  function endpaperEl() { const el = document.createElement("div"); el.className = "pg L"; el.style.setProperty("--cc", cur.c.cc); el.innerHTML = '<div class="endpaper"></div>'; return el; }
+  function endpaperEl() { const el = document.createElement("div"); el.className = "pg L holey"; el.innerHTML = insideCoverHTML(cur.c); return el; }
   // mobile: left side shows the inside of the cover, or the back of the last turned page
   const leftFor = i => i === 0 ? endpaperEl() : blankPage();
   function putEl(slot, el) { slot.innerHTML = ""; if (el) slot.appendChild(el); }
