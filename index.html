@@ -62,7 +62,9 @@ body::before{ /* grain */
 .carnet.picked{transform:rotateX(0) rotateY(0) translateZ(0)!important;transition-duration:.35s}
 .carnet>div{position:absolute;backface-visibility:hidden}
 .c-front{inset:0;transform:translateZ(calc(var(--t)/2));border-radius:4px 14px 14px 4px;overflow:hidden}
-.c-page{inset:3px 4px 3px 2px;transform:translateZ(calc(var(--t)/2 - 3px));background:var(--paper);border-radius:2px 10px 10px 2px;overflow:hidden;box-shadow:inset 0 0 12px #0006}
+.c-wall{inset:0;transform:translateZ(calc(var(--t)/2 - var(--d)));border-radius:4px 14px 14px 4px;overflow:hidden}
+.c-wall svg,.wall svg{position:absolute;inset:0;width:100%;height:100%}
+.c-page{inset:3px 4px 3px 2px;transform:translateZ(calc(var(--t)/2 - 7px));background:var(--paper);border-radius:2px 10px 10px 2px;overflow:hidden;box-shadow:inset 0 0 12px #0006}
 .c-page img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
 .c-back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--t)/2));border-radius:14px 4px 4px 14px;background:var(--cc)}
 .c-spine{width:var(--t);height:var(--h);left:calc(50% - var(--t)/2);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,#0004,transparent 30%,transparent 70%,#0004),var(--cc);border-radius:3px}
@@ -71,16 +73,11 @@ body::before{ /* grain */
 .c-top,.c-bot{width:calc(var(--w) - 8px);height:calc(var(--t) - 4px);left:2px;top:calc(50% - var(--t)/2 + 2px);background:repeating-linear-gradient(0deg,#f3ead6 0 2px,#d9ccb0 2px 3px)}
 .c-top{transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 5px))}
 .c-bot{transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 5px))}
-.c-back::after,.c-front .band{content:"";position:absolute;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#0006,#222 30%,#3a3a3a 50%,#111);}
-.c-back::after{left:14%}
-.c-front .band{right:14%;box-shadow:-3px 0 6px #0005}
 
 /* Cover art (shared by shelf + reader) */
 .cover{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .cover svg{position:absolute;inset:0;width:100%;height:100%}
-.cover .sticker{position:absolute;left:10%;bottom:5%;background:#f6efdd;color:#2a2219;padding:.35em .7em .25em;font-family:"Caveat";font-weight:700;font-size:calc(var(--cw,240px)*.075);transform:rotate(-3deg);box-shadow:0 2px 4px #0006;border-radius:2px;line-height:1.05}
-.cover .sticker small{display:block;font-family:"Literata";font-weight:400;font-style:italic;font-size:.5em;opacity:.7}
 .cover .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff1c 45%,transparent 60%);pointer-events:none}
 
 /* ---------- READER ---------- */
@@ -127,7 +124,8 @@ body::before{ /* grain */
 .book{touch-action:none}
 .book.dragging{cursor:grabbing}
 .slotpage.r{cursor:pointer}
-.leaf.cover-leaf>.front{border-radius:4px 14px 14px 4px;box-shadow:4px 6px 0 #0003}
+.leaf.cover-leaf>.front{border-radius:4px 14px 14px 4px;transform:translateZ(7.5px)}
+.leaf.cover-leaf>.wall{border-radius:4px 14px 14px 4px}
 
 /* ---------- PAGES ---------- */
 .pg{position:absolute;inset:0;background:var(--paper);color:var(--ink);font-size:calc(var(--pw)*.034);--k:1}
@@ -184,6 +182,8 @@ body::before{ /* grain */
    radial-gradient(circle at 20% 30%,#ffffff22 0 12%,transparent 13%) 0 0/4.5em 4.5em,
    radial-gradient(circle at 70% 70%,#00000033 0 9%,transparent 10%) 0 0/3.2em 3.2em}
 .toc{position:absolute;inset:2.4em 2.6em 2.4em 2.2em;background:var(--paper);color:var(--ink);padding:1.4em 1.5em;box-shadow:0 .3em 1em #0005;transform:rotate(-.6deg);overflow:hidden;font-size:calc(1em*var(--k))}
+.toc.plain{inset:2.6em 2.6em 3em 3.2em;background:none;box-shadow:none;transform:none;padding:0}
+.pg.L .toc.plain{inset:2.6em 3.2em 3em 2.6em}
 .toc h3{font-family:"Fraunces";font-weight:750;font-size:1.9em;line-height:1;letter-spacing:-.02em}
 .toc .who{font-family:"Caveat";font-size:1.25em;color:#8a6d45;margin:.15em 0 .7em}
 .toc ol{list-style:none;columns:var(--cols,1);column-gap:1.4em}
@@ -235,7 +235,6 @@ body::before{ /* grain */
   #shelf{gap:6vh;padding-bottom:6vh}
   .row{gap:26px;flex-wrap:nowrap}
   .carnet{--w:150px;--h:212px}
-  .cover .sticker{font-size:12px}
   .shadow{width:130px}
   .slot .cap{font-size:19px}
   #hint{display:none}
@@ -304,33 +303,36 @@ body::before{ /* grain */
 
   /* ---------- cover SVG with year holes ---------- */
   let uid = 0;
+  const yearDigits = (c, attrs) => {
+    const T = (y, d) => `<text x="50" y="${y}" text-anchor="middle" font-family="Bowlby One" font-size="50" textLength="80" lengthAdjust="spacingAndGlyphs" ${attrs}>${d}</text>`;
+    return T(58, c.year.slice(0, 2)) + T(106, c.year.slice(2));
+  };
+  // top skin of the cover: cloth texture with the year cut out (transparent)
   function coverHTML(c) {
     const id = "m" + (uid++);
-    const top = c.year.slice(0, 2), bot = c.year.slice(2);
-    const T = (y, attrs, d) => `<text x="50" y="${y}" text-anchor="middle" font-family="Bowlby One" font-size="50" textLength="80" lengthAdjust="spacingAndGlyphs" ${attrs}>${d}</text>`;
-    const digits = (attrs) => T(58, attrs, top) + T(106, attrs, bot);
     return `<div class="cover" style="--cc:${c.cc}">
       <svg viewBox="0 0 100 141.4" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <mask id="${id}"><rect width="100" height="141.4" fill="#fff"/>${digits('fill="#000"')}</mask>
-          <clipPath id="${id}c">${digits('')}</clipPath>
+          <mask id="${id}"><rect width="100" height="141.4" fill="#fff"/>${yearDigits(c, 'fill="#000"')}</mask>
           <filter id="${id}f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="3" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope=".22"/></feComponentTransfer><feComposite in="g2" in2="SourceGraphic" operator="atop"/></filter>
           <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
         </defs>
-        <g clip-path="url(#${id}c)">
-          <rect width="100" height="141.4" fill="#0000"/>
-          <g transform="translate(1.1 1.4)">${digits('fill="none" stroke="#000" stroke-opacity=".6" stroke-width="3.4"')}</g>
-          <g transform="translate(-.5 -.6)">${digits('fill="none" stroke="#e8dcc2" stroke-width="1.3"')}</g>
-        </g>
         <g mask="url(#${id})">
           <rect width="100" height="141.4" fill="${c.cc}" filter="url(#${id}f)"/>
           <rect width="100" height="141.4" fill="url(#${id}g)"/>
           <rect x="2.2" y="2.2" width="95.6" height="137" rx="1.5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".5"/>
         </g>
       </svg>
-      <div class="sticker">Médéric · BD<small>${c.reviews.length} coup${c.reviews.length > 1 ? "s" : ""} de cœur</small></div>
       <div class="shine"></div>
     </div>`;
+  }
+  // the board under the skin: same cut-out, plain cardboard. Stacked a few of these give the
+  // cover real thickness, so the holes have walls and the first page sits a few mm below
+  const WALLS = 4;
+  const WALL_COLORS = ["#b3a27c", "#bfae88", "#cbbb96", "#d6c7a4"];
+  function wallSVG(c, k) {
+    const id = "w" + (uid++);
+    return `<svg viewBox="0 0 100 141.4" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="${id}"><rect width="100" height="141.4" fill="#fff"/>${yearDigits(c, 'fill="#000"')}</mask></defs><rect width="100" height="141.4" fill="${WALL_COLORS[k % WALL_COLORS.length]}" mask="url(#${id})"/></svg>`;
   }
 
   /* ---------- shelf ---------- */
@@ -343,7 +345,8 @@ body::before{ /* grain */
     slot.innerHTML = `<div class="float"><div class="carnet" style="--t:${t}px;--cc:${c.cc}">
         <div class="c-back"></div><div class="c-spine"></div><div class="c-edge"></div><div class="c-top"></div><div class="c-bot"></div>
         <div class="c-page">${c.coverRev ? `<img src="${c.coverRev.photos[0]}" alt="">` : ""}</div>
-        <div class="c-front">${coverHTML(c)}<div class="band"></div></div>
+        ${Array.from({length: WALLS}, (_, k) => `<div class="c-wall" style="--d:${((WALLS - k) * 1.3).toFixed(1)}px">${wallSVG(c, k)}</div>`).join("")}
+        <div class="c-front">${coverHTML(c)}</div>
       </div></div><div class="shadow"></div>
       <div class="cap">${c.year} · ${c.reviews.length} lecture${c.reviews.length > 1 ? "s" : ""}</div>`;
     slot.addEventListener("click", () => openCarnet(i, slot));
@@ -390,8 +393,9 @@ body::before{ /* grain */
     if (!cur || busy) return;
     const m = isMobile();
     if (m !== lastMobile) {
-      if (m) cur.mi = cur.spread === 0 ? 0 : Math.min(cur.spread + 1, cur.mpages.length - 1);
-      else cur.spread = cur.mi <= 1 ? 0 : Math.min(cur.mi - 1, spreads() - 1);
+      // both layouts: 0 = first photo, 1 = contents, 2+k = review k
+      if (m) cur.mi = Math.min(cur.spread, cur.mpages.length - 1);
+      else cur.spread = Math.min(cur.mi, spreads() - 1);
       lastMobile = m;
     }
     renderSpread(); setShift(book.classList.contains("closed"));
@@ -402,8 +406,8 @@ body::before{ /* grain */
   let cur = null; // {c, pages, spread}
   function buildPages(c) {
     const pages = [];
-    pages.push({kind:"toc"});
-    pages.push({kind:"coverpage"});
+    // cover opens on: inside cover | first photo. Then: blank back | contents. Then the reviews.
+    pages.push({kind:"endfront"}, {kind:"coverpage"}, {kind:"blank"}, {kind:"toc"});
     c.reviews.forEach((r, i) => {
       const acc = ACCENTS[i % ACCENTS.length];
       const t = {kind:"text", r, i, acc}, im = {kind:"image", r, i, acc};
@@ -438,9 +442,9 @@ body::before{ /* grain */
     if (!p) return el;
     if (p.kind === "toc") {
       const cols = c.reviews.length > 14 ? 2 : 1;
-      h = `<div class="endpaper"></div><div class="toc" style="--cols:${cols}">
+      h = `<div class="toc plain" style="--cols:${cols}">
         <h3>Carnet ${c.year}</h3><div class="who">les coups de cœur de Médéric</div>
-        <ol>${c.reviews.map((r, i) => `<li><a data-go="${i + 1}">${esc(r.title)}<span></span><i>${i + 1}</i></a></li>`).join("")}</ol></div>`;
+        <ol>${c.reviews.map((r, i) => `<li><a data-go="${i}">${esc(r.title)}<span></span><i>${i + 1}</i></a></li>`).join("")}</ol></div>`;
     } else if (p.kind === "coverpage") {
       const r = c.coverRev;
       h = r ? `<div class="coverpage"><img src="${r.photos[0]}" alt="${esc(r.title)}"><div class="lab">${esc(r.title)}<small>en couverture du carnet</small></div></div>`
@@ -487,11 +491,11 @@ body::before{ /* grain */
       h += `<div class="folio">${p.i + 1}</div>`;
     } else if (p.kind === "fin") {
       h = `<div class="fin"><div class="n">${c.reviews.length}</div><div class="t">coup${c.reviews.length > 1 ? "s" : ""} de cœur en ${c.year}</div><div class="s">À suivre dans le prochain carnet…</div></div>`;
-    } else if (p.kind === "endback") {
+    } else if (p.kind === "endback" || p.kind === "endfront") {
       h = `<div class="endpaper"></div>`;
     }
     el.innerHTML = h;
-    el.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => { e.stopPropagation(); if (busy) return; goSpread(+a.dataset.go); }));
+    el.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", e => { e.stopPropagation(); if (busy) return; goReview(+a.dataset.go); }));
     return el;
   }
   /* justified text: measure the widest word gap of each line and, if a paragraph has a
@@ -597,8 +601,8 @@ body::before{ /* grain */
     document.getElementById("prev").disabled = m ? cur.mi === 0 : cur.spread === 0;
     document.getElementById("next").disabled = m ? cur.mi >= cur.mpages.length - 1 : cur.spread >= spreads() - 1;
     const ctr = document.getElementById("counter");
-    const k = m ? cur.mi - 2 : cur.spread - 1; // review index, or <0 for the opening pages
-    if (m && cur.mi === 0) ctr.innerHTML = `<b>Couverture</b> · ${esc(cur.c.coverRev ? cur.c.coverRev.title : cur.c.year)}`;
+    const pos = m ? cur.mi : cur.spread, k = pos - 2; // review index, or <0 for the opening pages
+    if (pos === 0) ctr.innerHTML = `<b>Couverture</b> · ${esc(cur.c.coverRev ? cur.c.coverRev.title : cur.c.year)}`;
     else if (k < 0) ctr.innerHTML = `<b>Sommaire</b> · ${n} lecture${n > 1 ? "s" : ""}`;
     else if (k < n) ctr.innerHTML = `<b>${k + 1}</b> / ${n} · ${esc(cur.c.reviews[k].title)}`;
     else ctr.innerHTML = `<b>Fin</b> du carnet ${cur.c.year}`;
@@ -620,12 +624,10 @@ body::before{ /* grain */
     return leaf;
   }
   function sideWatch(leaf) { // show the front or the back of a rigid leaf from its live angle
-    const f = leaf.querySelector(".front"), b = leaf.querySelector(".back");
     let on = true;
     const tick = () => {
       const m = new DOMMatrixReadOnly(getComputedStyle(leaf).transform);
-      const up = m.m11 >= 0; // cos of the Y rotation
-      f.style.visibility = up ? "" : "hidden"; b.style.visibility = up ? "hidden" : "";
+      setLeafSide(leaf, m.m11 >= 0); // cos of the Y rotation
       if (on) requestAnimationFrame(tick);
     };
     tick();
@@ -850,21 +852,29 @@ body::before{ /* grain */
     else { const f = startMobileTurn(t); await animateFlip(f, 1, 1000); f.end(true); }
     busy = false;
   }
-  // spread 0 = contents, spread k = review k
-  function goSpread(sp) {
-    return isMobile() ? turnMobile(sp === 0 ? 1 : sp + 1) : flipTo(sp);
+  function goReview(i) { // same index in both layouts: 2 + i
+    return isMobile() ? turnMobile(i + 2) : flipTo(i + 2);
   }
 
   /* ---------- open / close ---------- */
   const reader = document.getElementById("reader"), shelf = document.getElementById("shelf"), fly = document.getElementById("fly");
   let openSlot = null;
+  const setLeafSide = (leaf, frontUp) => {
+    leaf.querySelectorAll(":scope > .front, :scope > .wall").forEach(e => e.style.visibility = frontUp ? "" : "hidden");
+    leaf.querySelector(":scope > .back").style.visibility = frontUp ? "hidden" : "";
+  };
   function coverLeaf() {
     const front = document.createElement("div");
     front.style.cssText = "position:absolute;inset:0;border-radius:4px 14px 14px 4px;overflow:hidden";
-    front.innerHTML = coverHTML(cur.c) + '<div class="band" style="position:absolute;top:0;bottom:0;right:14%;width:12px;background:linear-gradient(90deg,#0006,#222 30%,#3a3a3a 50%,#111);box-shadow:-3px 0 6px #0005"></div>';
-    front.style.setProperty("--cw", getComputedStyle(document.documentElement).getPropertyValue("--pw"));
-    const leaf = makeLeaf(front, isMobile() ? endpaperEl() : pageEl(0), "cover-leaf");
-    leaf.querySelector(".back").style.visibility = "hidden";
+    front.innerHTML = coverHTML(cur.c);
+    const leaf = makeLeaf(front, endpaperEl(), "cover-leaf");
+    for (let k = 0; k < WALLS; k++) { // board layers between the inside of the cover (z=0) and its skin
+      const w = document.createElement("div"); w.className = "face wall";
+      w.style.transform = `translateZ(${((k + 1) * 1.5).toFixed(1)}px)`;
+      w.innerHTML = wallSVG(cur.c, k);
+      leaf.insertBefore(w, leaf.firstChild);
+    }
+    setLeafSide(leaf, true);
     return leaf;
   }
   async function openCarnet(i, slot) {
@@ -914,7 +924,7 @@ body::before{ /* grain */
     setShift(false);
     const leaf = coverLeaf();
     leaf.style.transform = "rotateY(-180deg)";
-    leaf.querySelector(".back").style.visibility = ""; leaf.querySelector(".front").style.visibility = "hidden";
+    setLeafSide(leaf, false);
     L.innerHTML = "";
     book.classList.add("closed"); setShift(true);
     await animLeaf(leaf, -180, 0, 1000);
@@ -1053,7 +1063,7 @@ body::before{ /* grain */
     if (cur && cur.c !== h.c) { await closeCarnet(); while (busy) await wait(80); }
     if (!cur) await openCarnet(h.yi, row.children[h.yi]);
     while (busy) await wait(80);
-    await goSpread(h.i + 1);
+    await goReview(h.i);
   }
   q.addEventListener("input", runSearch);
   q.addEventListener("focus", () => { if (q.value) runSearch(); });
