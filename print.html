@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les carnets BD de Médéric — version imprimable 21 × 21 cm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bowlby+One&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..700&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..500&display=swap" rel="stylesheet">
+<style>
+/* Every sheet is exactly 210 × 210 mm. Printed (or "Save as PDF") one sheet per page;
+   render.mjs screenshots each sheet to a 2480 × 2480 px JPG (300 dpi). Text and photos
+   stay at least 14 mm from the trim so nothing is lost if the printer crops a little. */
+@page{size:210mm 210mm;margin:0}
+:root{--paper:#f5efe0;--ink:#231c14;--S:210mm}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#3a302a}
+body{font-family:"Literata",Georgia,serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{position:sticky;top:0;z-index:5;background:#1b1410;color:#f5efe0;font:14px/1.4 system-ui,sans-serif;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar b{font-weight:600}
+.bar button{font:inherit;background:#f5efe0;color:#1b1410;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+#book{display:flex;flex-wrap:wrap;gap:10mm;justify-content:center;padding:12mm}
+.sheet{position:relative;width:var(--S);height:var(--S);overflow:hidden;background:var(--paper);font-size:5.4mm;flex:none;box-shadow:0 4mm 10mm #0007}
+.sheet .tag{position:absolute;top:-7mm;left:0;font:12px system-ui;color:#f5efe0aa}
+@media print{
+  html{background:none} .bar{display:none}
+  #book{display:block;padding:0}
+  .sheet{box-shadow:none;break-after:page;page-break-after:always}
+}
+body.shoot .bar{display:none}
+body.shoot #book{display:block;padding:0}
+body.shoot .sheet{box-shadow:none}
+
+/* paper */
+.paper::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle,#00000012 .09em,transparent .1em) 0 0/1.45em 1.45em;opacity:.8}
+.folio{position:absolute;bottom:11mm;font-family:"Caveat";font-size:1.15em;opacity:.55}
+.L .folio{left:16mm} .R .folio{right:16mm}
+
+/* text page */
+.txt{position:absolute;top:20mm;bottom:22mm;display:flex;flex-direction:column;font-size:calc(1em*var(--k,1))}
+.L .txt{left:20mm;right:24mm} .R .txt{left:24mm;right:20mm}
+.txt .date{font-family:"Caveat";font-size:1.2em;color:#8a6d45}
+.txt .kick{font-family:"Caveat";font-weight:700;font-size:2em;line-height:1;color:var(--acc);transform:rotate(-2deg);transform-origin:left;margin:.25em 0 .15em}
+.txt h2{font-family:"Fraunces";font-weight:750;font-size:2.5em;line-height:.98;letter-spacing:-.02em;font-variation-settings:"opsz" 144;margin-top:.15em}
+.txt .by{font-style:italic;font-size:.92em;color:#5b4b37;margin-top:.45em}
+.txt .rule{height:.7em;margin:.8em 0 .7em;background:radial-gradient(circle,var(--acc) .16em,transparent .17em) 0 50%/.9em .7em repeat-x;width:5.4em}
+.txt .body p{line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:5 2 2;text-wrap:pretty;margin-bottom:.6em;font-variation-settings:"opsz" 12}
+.txt .body p:first-of-type::first-letter{font-family:"Fraunces";font-weight:700;float:left;font-size:3.1em;line-height:.85;padding:.04em .08em 0 0;color:var(--acc)}
+.txt .sign{font-family:"Caveat";font-size:1.45em;align-self:flex-end;margin-top:auto;padding-top:.3em;color:#4a3d2c}
+
+/* photo page */
+.ph{position:absolute;background:#fff;padding:2.6mm 2.6mm 10mm;box-shadow:0 1.2mm 3.5mm #0004,0 0 0 .2mm #0000000d}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:2mm;text-align:center;font-family:"Caveat";font-size:1.25em;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3mm}
+.ph::before{content:"";position:absolute;top:-3.2mm;left:50%;width:24mm;height:7mm;transform:translateX(-50%) rotate(-4deg);background:#f4e3a3b8;box-shadow:0 .3mm 1mm #0002}
+.ph.small{padding-bottom:2.6mm}
+.ph.small figcaption{display:none}
+.ph.small::before{width:17mm;height:5.5mm;top:-2.6mm}
+
+/* comic panel for a review without photo */
+.panel{position:absolute;inset:18mm;border:1.6mm solid #161310;background:var(--acc);overflow:hidden;box-shadow:2.2mm 2.2mm 0 #161310;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12mm 9mm;background-image:radial-gradient(circle,#0000002e 28%,transparent 31%);background-size:4.5mm 4.5mm}
+.panel .narr{position:absolute;top:0;left:0;background:#fff3b0;border:0 solid #161310;border-width:0 1.1mm 1.1mm 0;font-family:"Caveat";font-weight:700;font-size:1.3em;padding:.25em .8em}
+.panel .big{font-family:"Bangers";font-size:4.6em;line-height:.92;letter-spacing:.02em;color:#fffaf0;-webkit-text-stroke:.05em #161310;text-shadow:.07em .07em 0 #161310;transform:rotate(-4deg)}
+.panel .bubble{position:relative;margin-top:9mm;background:#fff;border:.9mm solid #161310;border-radius:50%/42%;padding:1.1em 1.5em;font-family:"Caveat";font-weight:700;font-size:1.6em;line-height:1.05;color:#161310;max-width:90%;transform:rotate(2deg)}
+.panel .bubble::after{content:"";position:absolute;left:22%;bottom:-.9em;width:1.2em;height:1.2em;background:#fff;border-right:.9mm solid #161310;border-bottom:.9mm solid #161310;transform:skewX(30deg) rotate(30deg)}
+.panel .pow{position:absolute;right:-.4em;bottom:-.3em;font-family:"Bangers";font-size:2.6em;color:#161310;opacity:.18;transform:rotate(-12deg)}
+
+/* cloth pages with cut-out letters */
+.holes{position:absolute;inset:0}
+.holes .under{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.holes svg{position:absolute;inset:0;width:100%;height:100%}
+.mosaic{position:absolute;inset:-4%;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:0;transform:rotate(-6deg) scale(1.12)}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-title{position:absolute;left:0;right:0;bottom:17mm;text-align:center;color:#f5efe0}
+.cover-title .a{font-family:"Fraunces";font-weight:750;font-size:2.3em;letter-spacing:-.01em;line-height:1}
+.cover-title .b{font-family:"Caveat";font-weight:700;font-size:1.7em;margin-top:.15em;opacity:.92}
+
+/* title, contents, year, end */
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20mm}
+.title .k{font-family:"Caveat";font-size:1.6em;color:#8a6d45}
+.title h1{font-family:"Fraunces";font-weight:780;font-size:3.6em;line-height:.95;letter-spacing:-.025em;margin:.2em 0 .25em;font-variation-settings:"opsz" 144}
+.title .y{font-family:"Bowlby One";font-size:1.6em;color:#a63d2a;letter-spacing:.04em}
+.title .n{font-family:"Literata";font-style:italic;font-size:1em;color:#5b4b37;margin-top:1.6em}
+.title .dots{margin:1.2em auto 0;height:.7em;width:5.4em;background:radial-gradient(circle,#2b6f8e .16em,transparent .17em) 0 50%/.9em .7em repeat-x}
+.toc{position:absolute;top:20mm;bottom:22mm}
+.L .toc{left:20mm;right:24mm} .R .toc{left:24mm;right:20mm}
+.toc h3{font-family:"Fraunces";font-weight:750;font-size:2em;line-height:1;letter-spacing:-.02em}
+.toc .who{font-family:"Caveat";font-size:1.25em;color:#8a6d45;margin:.15em 0 .6em}
+.toc h4{font-family:"Bowlby One";font-weight:400;font-size:1em;letter-spacing:.06em;margin:.6em 0 .25em}
+.toc ol{list-style:none}
+.toc li{display:flex;gap:.4em;align-items:baseline;font-size:.8em;line-height:1.6}
+.toc li span{flex:1;border-bottom:.25mm dotted #0005;transform:translateY(-.25em)}
+.toc li i{font-style:normal;font-family:"Caveat";font-size:1.2em;opacity:.75;min-width:1.4em;text-align:right}
+.yearside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20mm}
+.yearside .n{font-family:"Bowlby One";font-size:7em;line-height:1;color:var(--acc)}
+.yearside .t{font-family:"Fraunces";font-weight:700;font-size:2em;line-height:1.05;margin-top:.2em}
+.yearside .s{font-family:"Caveat";font-size:1.5em;margin-top:.8em;color:#6d5638}
+.blank-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Caveat";font-size:1.4em;color:#8a6d4580}
+</style>
+</head>
+<body>
+<div class="bar"><b>Livre 21 × 21 cm</b><span id="info"></span>
+  <button onclick="print()">Imprimer / PDF</button>
+  <span>Dans la boîte d’impression : taille du papier 210 × 210 mm, marges « Aucune », arrière-plans activés.</span></div>
+<div id="book"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const HD = q.has("hd");               // use the print-resolution photos from export/hd/
+  const src = s => HD ? s.replace(/^img\//, "export/hd/") : s;
+  const COLORS = {"2025": {cc:"#1f4466", acc:"#d8572a"}, "2026": {cc:"#a63d2a", acc:"#2b6f8e"}};
+  const ACCENTS = ["#e4572e","#2e86ab","#f2b134","#5b9e7d","#b0567f","#f28f3b","#4f6fc4"];
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+  const fmtShort = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"long"});
+  const carnets = window.CARNETS.map(c => ({...c, ...(COLORS[c.year] || {cc:"#2f5d50", acc:"#c2453b"})}));
+  const total = carnets.reduce((n, c) => n + c.reviews.length, 0);
+  const years = carnets.map(c => c.year);
+  const span = years.length > 1 ? `${years[0]} – ${years[years.length - 1]}` : years[0];
+
+  /* ---------- page list (interior page 1 is a right-hand page) ---------- */
+  const pages = [];                        // {kind, ...}
+  pages.push({kind:"title"});
+  pages.push({kind:"toc", part:0}, {kind:"toc", part:1});
+  carnets.forEach(c => {
+    if (pages.length % 2 === 0) pages.push({kind:"blank"}); // keep the year spread on a left/right pair
+    pages.push({kind:"yearholes", c}, {kind:"yearside", c});
+    c.reviews.forEach((r, i) => {
+      const acc = ACCENTS[(pages.length / 2 | 0) % ACCENTS.length];
+      pages.push({kind:"text", r, c, acc, i}, {kind:"image", r, c, acc, i});
+    });
+  });
+  pages.push({kind:"end"});
+  // folio of each review's text page, for the contents
+  pages.forEach((p, k) => { if (p.kind === "text") p.r.folio = k + 1; });
+
+  /* ---------- cut-out letters ---------- */
+  let uid = 0;
+  function holesSVG(color, texts) {
+    const id = "h" + (uid++);
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+      <mask id="${id}"><rect width="100" height="100" fill="#fff"/>${texts('fill="#000"')}</mask>
+      <filter id="${id}f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="3" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope=".2"/></feComponentTransfer><feComposite in="g2" in2="SourceGraphic" operator="atop"/></filter>
+      <filter id="${id}s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".7"/></filter>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+      <clipPath id="${id}c">${texts("")}</clipPath></defs>
+      <g clip-path="url(#${id}c)"><g transform="translate(.8 .9)" filter="url(#${id}s)">${texts('fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2.2"')}</g></g>
+      <g mask="url(#${id})"><rect width="100" height="100" fill="${color}" filter="url(#${id}f)"/><rect width="100" height="100" fill="url(#${id}g)"/></g>
+    </svg>`;
+  }
+  const yearTexts = y => a => `<text x="50" y="47" text-anchor="middle" font-family="Bowlby One" font-size="40" textLength="62" lengthAdjust="spacingAndGlyphs" ${a}>${y.slice(0, 2)}</text>
+    <text x="50" y="86" text-anchor="middle" font-family="Bowlby One" font-size="40" textLength="62" lengthAdjust="spacingAndGlyphs" ${a}>${y.slice(2)}</text>`;
+  const bdTexts = a => `<text x="50" y="62" text-anchor="middle" font-family="Bowlby One" font-size="58" textLength="74" lengthAdjust="spacingAndGlyphs" ${a}>BD</text>`;
+  const allPhotos = carnets.flatMap(c => c.reviews.filter(r => r.photos.length).map(r => r.photos[0]));
+
+  /* ---------- sheets ---------- */
+  function sheetHTML(p, k) {
+    const side = k % 2 === 0 ? "R" : "L";   // page 1 (k = 0) is a right-hand page
+    const folio = `<div class="folio">${k + 1}</div>`;
+    const acc = p.acc || (p.c && p.c.acc) || "#2b6f8e";
+    let cls = "sheet paper " + side, h = "";
+    if (p.kind === "cover") {
+      cls = "sheet cover";
+      const tiles = Array.from({length: 48}, (_, i) => allPhotos[(i * 7) % allPhotos.length]);
+      h = `<div class="holes" style="background:#161310"><div class="mosaic">${tiles.map(s => `<img src="${src(s)}" alt="">`).join("")}</div>
+        ${holesSVG("#a63d2a", bdTexts)}</div>
+        <div class="cover-title"><div class="a">Coups de cœur</div><div class="b">les carnets de Médéric · ${span}</div></div>`;
+    } else if (p.kind === "back") {
+      cls = "sheet back";
+      h = `<div class="holes">${holesSVG("#a63d2a", () => "")}</div>
+        <div class="cover-title" style="bottom:auto;top:50%;transform:translateY(-50%)"><div class="b">${total} lectures, ${span}</div></div>`;
+    } else if (p.kind === "title") {
+      h = `<div class="title"><div class="k">les carnets de Médéric</div><h1>Coups de cœur BD</h1>
+        <div class="y">${span}</div><div class="dots"></div>
+        <div class="n">${total} lectures partagées sur WhatsApp,<br>une double page pour chacune</div></div>`;
+    } else if (p.kind === "toc") {
+      // split the contents over two pages: first carnet(s) + start of the last, then the rest
+      const items = carnets.flatMap(c => [{year:c.year}, ...c.reviews.map(r => ({r}))]);
+      const half = Math.ceil(items.length / 2);
+      const part = p.part === 0 ? items.slice(0, half) : items.slice(half);
+      let html = "", open = false;
+      part.forEach((it, j) => {
+        if (it.year) { if (open) html += "</ol>"; html += `<h4>Carnet ${it.year}</h4><ol>`; open = true; }
+        else { if (!open) { html += "<ol>"; open = true; } html += `<li>${esc(it.r.title)}<span></span><i>${it.r.folio}</i></li>`; }
+      });
+      if (open) html += "</ol>";
+      h = `<div class="toc">${p.part === 0 ? `<h3>Sommaire</h3><div class="who">les coups de cœur de Médéric</div>` : `<div style="height:1.2em"></div>`}${html}</div>${folio}`;
+    } else if (p.kind === "yearholes") {
+      const c = p.c, first = c.reviews.find(r => r.photos.length);
+      cls = "sheet " + side;
+      h = `<div class="holes" style="background:#161310">${first ? `<img class="under" src="${src(first.photos[0])}" alt="">` : ""}${holesSVG(c.cc, yearTexts(c.year))}</div>`;
+    } else if (p.kind === "yearside") {
+      const c = p.c, n = c.reviews.length, d = c.reviews.map(r => r.date).sort();
+      h = `<div class="yearside" style="--acc:${c.acc}"><div class="n">${n}</div>
+        <div class="t">coup${n > 1 ? "s" : ""} de cœur en ${c.year}</div>
+        <div class="s">du ${fmtShort(d[0])} au ${fmtShort(d[d.length - 1])}</div></div>${folio}`;
+    } else if (p.kind === "text") {
+      const r = p.r;
+      h = `<div class="txt">
+        <div class="date">${fmt(r.date)}</div>
+        ${r.kicker ? `<div class="kick">${esc(r.kicker)}</div>` : ""}
+        <h2>${esc(r.title)}</h2>
+        <div class="by">${esc(r.author)}</div>
+        <div class="rule"></div>
+        <div class="body">${r.paras.map(x => `<p>${esc(x)}</p>`).join("")}</div>
+        <div class="sign">— Médéric</div>
+      </div>${folio}`;
+    } else if (p.kind === "image") {
+      const r = p.r, ph = r.photos.slice(0, 3);
+      if (!ph.length) {
+        h = `<div class="panel"><div class="narr">${fmtShort(r.date)}</div><div class="big">${esc(r.title)}</div>
+          <div class="bubble">${esc(r.kicker || r.paras[0].slice(0, 80))}</div><div class="pow">WAOU!</div></div>`;
+      } else {
+        const fig = (s, box, rot, small) =>
+          `<figure class="ph${small ? " small" : ""}" style="left:${box[0]}mm;top:${box[1]}mm;width:${box[2]}mm;height:${box[3]}mm;transform:rotate(${rot}deg)">
+            <img src="${src(s)}" alt="">${small ? "" : `<figcaption>${esc(r.title)}</figcaption>`}</figure>`;
+        const flip = side === "L" ? 1 : -1;            // keep photos away from the gutter
+        const X = (x, w) => side === "R" ? x : 210 - x - w;
+        if (ph.length === 1) h = fig(ph[0], [X(46, 124), 22, 124, 162], -1.6 * flip);
+        else if (ph.length === 2) h = fig(ph[0], [X(24, 104), 18, 104, 138], -2.2 * flip) + fig(ph[1], [X(118, 70), 106, 70, 84], 3.5 * flip, true);
+        else h = fig(ph[0], [X(30, 100), 16, 100, 128], -2 * flip) + fig(ph[1], [X(136, 54), 26, 54, 70], 4 * flip, true) + fig(ph[2], [X(126, 64), 120, 64, 66], -3.5 * flip, true);
+      }
+      h += folio;
+    } else if (p.kind === "end") {
+      h = `<div class="yearside" style="--acc:#a63d2a"><div class="n">${total}</div><div class="t">coups de cœur</div>
+        <div class="s">À suivre dans le prochain carnet…</div></div>`;
+    } else if (p.kind === "blank") {
+      h = "";
+    }
+    return `<section class="${cls}" style="--acc:${acc}" data-name="${p.name}">${h}</section>`;
+  }
+
+  // interior pages are named 001.jpg …; cover and back get their own files
+  const all = [{kind:"cover", name:"couverture"}, ...pages.map((p, k) => Object.assign(p, {name: String(k + 1).padStart(3, "0")})), {kind:"back", name:"dos"}];
+  const book = document.getElementById("book");
+  book.innerHTML = all.map(p => sheetHTML(p, p.kind === "cover" || p.kind === "back" ? 0 : pages.indexOf(p))).join("");
+  book.querySelectorAll(".sheet").forEach(s => s.insertAdjacentHTML("afterbegin", `<div class="tag">${s.dataset.name}</div>`));
+  document.getElementById("info").textContent = `${pages.length} pages intérieures + couverture et dos · ${total} lectures`;
+
+  /* ---------- fit each text page: largest size that fits ---------- */
+  async function fitAll() {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    document.querySelectorAll(".txt").forEach(t => {
+      for (let k = 1.35; k >= .7; k -= .025) {
+        t.style.setProperty("--k", k.toFixed(3));
+        if (t.scrollHeight <= t.clientHeight + 1) break;
+      }
+    });
+    document.querySelectorAll(".toc").forEach(t => {
+      for (let k = 1.2; k >= .6; k -= .02) {
+        t.style.fontSize = k.toFixed(2) + "em";
+        if (t.scrollHeight <= t.clientHeight + 1) break;
+      }
+    });
+    document.body.dataset.ready = "1";
+  }
+  if (q.has("shoot")) document.body.classList.add("shoot");
+  fitAll();
+})();
+</script>
+</body>
+</html>
