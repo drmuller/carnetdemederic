@@ -120,12 +120,13 @@ body.shoot .sheet{box-shadow:none}
   const years = carnets.map(c => c.year);
   const span = years.length > 1 ? `${years[0]} – ${years[years.length - 1]}` : years[0];
 
-  /* ---------- page list (interior page 1 is a right-hand page) ---------- */
+  /* ---------- page list ----------
+     Laid out for a Cheerz "Album Rigide 21x21": after the cover and its own title page
+     ("page de garde"), interior page 1 is a LEFT-hand page, so pages 1–2 are a spread. */
   const pages = [];                        // {kind, ...}
-  pages.push({kind:"title"});
   pages.push({kind:"toc", part:0}, {kind:"toc", part:1});
   carnets.forEach(c => {
-    if (pages.length % 2 === 0) pages.push({kind:"blank"}); // keep the year spread on a left/right pair
+    if (pages.length % 2 === 1) pages.push({kind:"blank"}); // keep the year spread on a left/right pair
     pages.push({kind:"yearholes", c}, {kind:"yearside", c});
     c.reviews.forEach((r, i) => {
       const acc = ACCENTS[(pages.length / 2 | 0) % ACCENTS.length];
@@ -133,6 +134,8 @@ body.shoot .sheet{box-shadow:none}
     });
   });
   pages.push({kind:"end"});
+  if (pages.length % 2 === 1) pages.push({kind:"title"});   // closing page: title and dates
+  while (pages.length % 4) pages.push({kind:"blank"});      // Cheerz adds pages four at a time
   // folio of each review's text page, for the contents
   pages.forEach((p, k) => { if (p.kind === "text") p.r.folio = k + 1; });
 
@@ -157,7 +160,7 @@ body.shoot .sheet{box-shadow:none}
 
   /* ---------- sheets ---------- */
   function sheetHTML(p, k) {
-    const side = k % 2 === 0 ? "R" : "L";   // page 1 (k = 0) is a right-hand page
+    const side = k % 2 === 0 ? "L" : "R";   // page 1 (k = 0) is a left-hand page
     const folio = `<div class="folio">${k + 1}</div>`;
     const acc = p.acc || (p.c && p.c.acc) || "#2b6f8e";
     let cls = "sheet paper " + side, h = "";
